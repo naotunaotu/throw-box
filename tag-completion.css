@@ -1,0 +1,25 @@
+.tag-completion {
+  position: fixed;
+  z-index: 1000;
+  width: min(220px, calc(100vw - 16px));
+  padding: 4px;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid color-mix(in srgb, var(--text) 18%, transparent);
+  border-radius: 4px;
+  box-shadow: 0 2px 8px #0002;
+  font-size: 13px;
+}
+.tag-completion [role="option"] {
+  padding: 6px 10px;
+  line-height: 20px;
+  border-radius: 3px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.tag-completion [role="option"]:hover,
+.tag-completion [aria-selected="true"] {
+  background: var(--selection);
+}

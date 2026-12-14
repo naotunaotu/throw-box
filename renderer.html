@@ -1,0 +1,67 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' file: data:" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Throw box Inbox</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="tutorial.css" />
+    <link rel="stylesheet" href="tag-completion.css" />
+  </head>
+  <body class="panel hidden">
+    <header>
+      <div class="title">Throw box</div>
+      <div class="header-actions">
+        <button id="capture-screen" type="button" title="この画面を撮影して本文に貼る" aria-label="この画面を撮影して本文に貼る">
+          <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 6.5h4l2-3h6l2 3h4a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-12a1 1 0 0 1 1-1Z"/>
+            <circle cx="12" cy="13" r="4"/>
+          </svg>
+        </button>
+        <button id="open-manager" title="整理ウィンドウを開く">ライブラリ</button>
+        <button id="close" title="閉じる" aria-label="閉じる">
+          <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <aside id="tutorial-panel" class="tutorial-panel" aria-labelledby="tutorial-panel-title" hidden>
+      <strong id="tutorial-panel-title">開けました！ ここに投げ込めます。</strong>
+      <p>下の入力欄に、思いついたことを書いて「メモ」を押すと保存できます。マウスをパネルから離すと閉じます。書きかけの内容は下書きに残ります。</p>
+      <button id="tutorial-finish" type="button">さっそく書いてみる</button>
+      <p id="tutorial-error" class="tutorial-error" role="alert" hidden></p>
+    </aside>
+    <section class="composer">
+      <div id="recent-note-chips" class="recent-note-chips"></div>
+      <div id="append-preview" class="append-preview hidden">
+        <div class="append-preview-title">追記先プレビュー</div>
+        <div id="append-preview-body" class="append-preview-body"></div>
+      </div>
+      <div class="save-row">
+        <span id="save-status" class="save-status">未保存</span>
+        <button id="clear-draft" class="clear-draft" title="下書きをクリア">下書きクリア</button>
+      </div>
+      <div id="category-chips" class="category-chips"></div>
+      <div class="composer-category">
+        <label>タグ</label>
+        <input id="composer-tags-input" type="text" placeholder="#idea #work" />
+      </div>
+      <div class="composer-actions">
+        <div class="composer-meta">
+          <span class="hint">Alt + 右端で開く</span>
+        </div>
+        <div class="composer-buttons">
+          <button id="add-note">メモ</button>
+        </div>
+      </div>
+      <div class="composer-divider"></div>
+      <div id="input" class="composer-input" contenteditable="true" spellcheck="false" data-placeholder="throw"></div>
+    </section>
+
+    <script src="tag-completion.js"></script>
+    <script src="renderer.js"></script>
+    <script src="tutorial.js"></script>
+  </body>
+</html>
+

@@ -1,0 +1,53 @@
+:root,
+body[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #191a1b;
+  --panel: #212223;
+  --panel-subtle: #252627;
+  --panel-soft: #2b2c2e;
+  --panel-border: #3c3d3f;
+  --text: #ebebea;
+  --muted: #acaeaf;
+  --accent: #a0bdd8;
+  --on-accent: #15212d;
+  --card: #28292a;
+  --card-hover: #343537;
+}
+
+body[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f1f1ef;
+  --panel: #f8f8f7;
+  --panel-subtle: #f4f4f2;
+  --panel-soft: #eeeeec;
+  --panel-border: #dcdcd9;
+  --text: #2c2d2e;
+  --muted: #646768;
+  --accent: #416789;
+  --on-accent: white;
+  --card: #fff;
+  --card-hover: #eaeae8;
+}
+
+body {
+  font-family: "Segoe UI", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
+  --selection: color-mix(in srgb, var(--accent) 14%, var(--card));
+}
+
+button, input, select { font-family: inherit; }
+button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.tool-icon {
+  display: block;
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}

@@ -1,0 +1,176 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' file: data:" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Throw box ライブラリ</title>
+    <link rel="stylesheet" href="manager.css" />
+    <link rel="stylesheet" href="tutorial.css" />
+    <link rel="stylesheet" href="tag-completion.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand">Throw box</div>
+        <div class="window-controls">
+          <button id="win-minimize" class="window-btn" type="button" title="最小化" aria-label="最小化"></button>
+          <button id="win-maximize" class="window-btn" type="button" title="最大化" aria-label="最大化"></button>
+          <button id="win-close" class="window-btn" type="button" title="ライブラリを閉じる" aria-label="ライブラリを閉じる"></button>
+        </div>
+      </div>
+      <div class="actions">
+        <input id="search" type="search" placeholder="メモを検索..." />
+        <label class="view-mode">
+          並び順
+          <select id="sort-order">
+            <option value="updated-desc">更新日 (新しい順)</option>
+            <option value="created-desc">作成日 (新しい順)</option>
+            <option value="created-asc">作成日 (古い順)</option>
+          </select>
+        </label>
+        <div class="settings-wrap">
+          <button id="settings-toggle" class="ghost settings-toggle" type="button" title="設定" aria-label="設定" aria-expanded="false" aria-controls="settings-popover">
+            <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 6h4m5 0h9M3 12h10m5 0h3M3 18h4m5 0h9"/>
+              <circle cx="9.5" cy="6" r="2.5"/><circle cx="15.5" cy="12" r="2.5"/><circle cx="9.5" cy="18" r="2.5"/>
+            </svg>
+          </button>
+          <div id="settings-popover" class="settings-popover hidden" role="group" aria-label="設定">
+            <section>
+              <h3>一般</h3>
+              <label class="setting-row">テーマ
+                <select id="theme-select-manager">
+                  <option value="dark">ダーク</option>
+                  <option value="light">ライト</option>
+                </select>
+              </label>
+              <label class="setting-row">PC起動時に自動起動
+                <input type="checkbox" id="auto-start-checkbox" />
+              </label>
+            </section>
+            <section>
+              <h3>メモパネル</h3>
+              <div class="setting-row">
+                <label for="panel-shortcut">ショートカット</label>
+                <div class="setting-actions">
+                  <button id="panel-shortcut" type="button" disabled>未設定</button>
+                  <button id="clear-panel-shortcut" type="button" class="ghost" hidden>解除</button>
+                </div>
+              </div>
+              <small id="shortcut-feedback" role="status"></small>
+              <details id="edge-settings" name="advanced-settings" hidden>
+                <summary>Alt＋右端の除外アプリ<span id="edge-count">なし</span></summary>
+                <div id="edge-list"></div>
+                <button type="button" id="edge-add">アプリを追加…</button>
+                <small id="edge-message" role="status"></small>
+              </details>
+            </section>
+            <section>
+              <details id="export-settings" name="advanced-settings">
+                <summary>自動書き出し<span id="export-state">オフ</span></summary>
+                <div id="export-dir-path"></div>
+                <div class="setting-actions">
+                  <button id="select-export-dir" type="button">フォルダを選ぶ</button>
+                  <button id="clear-export-dir" type="button" class="ghost" hidden>解除</button>
+                </div>
+                <label class="setting-row">書き出し形式
+                  <select id="export-format-select">
+                    <option value="auto">自動（Vault検出）</option>
+                    <option value="md">Markdown (.md)</option>
+                    <option value="txt">テキスト (.txt)</option>
+                  </select>
+                </label>
+                <label class="setting-row">デイリーノートに追記
+                  <input type="checkbox" id="daily-note-checkbox" />
+                </label>
+              </details>
+            </section>
+          </div>
+        </div>
+        <button id="toggle-select" class="ghost">選択</button>
+        <button id="bulk-lock" class="hidden">一括ロック</button>
+        <button id="bulk-delete" class="hidden">一括削除</button>
+        <button id="export-tags" class="ghost">タグ別書き出し</button>
+        <button id="read-management-toggle" class="ghost" popovertarget="read-management">管理</button>
+        <div id="read-management" popover aria-label="タグの管理"></div>
+        <button id="toggle-read-mode" class="ghost" title="スクロールして見返す">見返す</button>
+      </div>
+    </header>
+
+    <section id="tag-filter-popover" class="tag-filter-bar">
+      <div class="tag-filter-head">
+        <span id="note-title">すべてのメモ</span>
+        <div class="tag-filter-actions">
+          <input id="tag-chip-search" type="search" placeholder="タグ検索..." />
+          <button id="tag-delete-toggle" class="ghost">タグ削除</button>
+        </div>
+      </div>
+      <div class="tag-delete-apply-row">
+        <button id="tag-delete-apply" class="ghost hidden">削除</button>
+      </div>
+      <div id="selection-tag-hint" class="selection-tag-hint hidden">タグをダブルクリックで一括選択</div>
+      <div id="tag-list" class="tag-filter-list"></div>
+    </section>
+
+    <div id="read-view" class="read-view hidden"></div>
+
+    <main class="layout">
+      <section class="notes">
+        <div id="note-list"></div>
+      </section>
+
+      <section class="editor">
+        <div class="editor-header">
+          <button id="back-to-notes" type="button">‹ 一覧に戻る</button>
+          <div class="editor-actions">
+            <button id="export-txt">書き出し</button>
+            <button id="delete-note">削除</button>
+            <button id="note-lock">ロック</button>
+          </div>
+        </div>
+        <div class="editor-tag-chips">
+          <div id="selected-tag-chips" class="tag-chip-row"></div>
+          <div id="suggested-tag-chips" class="tag-chip-row muted"></div>
+        </div>
+        <div id="editor" class="editor-input" contenteditable="true" data-placeholder="メモを選択してください..."></div>
+        <div id="editor-inline-tags" class="inline-tag-line hidden"></div>
+      </section>
+    </main>
+
+    <div id="modal" class="modal hidden">
+      <div class="modal-card">
+        <div id="modal-title" class="modal-title"></div>
+        <input id="modal-input" type="text" />
+        <div class="modal-actions">
+          <button id="modal-cancel">キャンセル</button>
+          <button id="modal-ok">OK</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="image-viewer" class="image-viewer hidden" aria-hidden="true">
+      <img id="image-viewer-img" alt="拡大画像" />
+    </div>
+
+    <dialog id="tutorial-dialog" class="tutorial-dialog" aria-labelledby="tutorial-title" aria-describedby="tutorial-description">
+      <div class="tutorial-eyebrow">Throw box へようこそ</div>
+      <h1 id="tutorial-title">思いつきを、右端へ。</h1>
+      <p id="tutorial-description"><kbd data-tutorial-modifier>Alt</kbd> を押しながら、マウスを<br />画面のいちばん右端へ動かしてみてください。</p>
+      <div class="tutorial-demo" aria-hidden="true">
+        <div class="tutorial-demo-work"><span></span><span></span><span></span></div>
+        <div class="tutorial-demo-arrow">→</div>
+        <div class="tutorial-demo-panel"><span></span><span></span></div>
+      </div>
+      <p class="tutorial-caption">右端にメモの入力欄が開きます。<br />複数の画面でも、今いる画面の右端で使えます。</p>
+      <button id="tutorial-skip" class="ghost" type="button">あとで試す</button>
+      <p id="tutorial-error" class="tutorial-error" role="alert" hidden></p>
+    </dialog>
+    <script src="virtual-read-view.js"></script>
+    <script src="tag-completion.js"></script>
+    <script src="manager.js"></script>
+    <script src="tutorial.js"></script>
+  </body>
+</html>
+
+

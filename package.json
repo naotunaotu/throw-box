@@ -1,0 +1,74 @@
+{
+  "name": "brain-anchor",
+  "version": "0.3.0",
+  "description": "作業を止めずにメモを投げ込むキャプチャツール",
+  "author": "Throw box",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test:read-view": "electron tests/read-view.test.cjs",
+    "test:app": "electron tests/app-flow.test.cjs",
+    "build": "electron-builder --dir",
+    "dist": "electron-builder"
+  },
+  "devDependencies": {
+    "electron": "^40.1.0",
+    "electron-builder": "^26.0.12"
+  },
+  "dependencies": {
+    "koffi": "^3.5.0",
+    "uiohook-napi": "^1.5.4"
+  },
+  "build": {
+    "appId": "com.brainanchor.app",
+    "productName": "Throw box",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "assets/*.png",
+      "foreground-app.js",
+      "note-storage.js",
+      "preload.js",
+      "tutorial.js",
+      "tutorial.css",
+      "renderer.html",
+      "renderer.js",
+      "tag-completion.js",
+      "tag-completion.css",
+      "styles.css",
+      "theme.css",
+      "manager.html",
+      "manager.js",
+      "virtual-read-view.js",
+      "manager.css",
+      "package.json",
+      "node_modules/**"
+    ],
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "category": "public.app-category.productivity"
+    },
+    "dmg": {
+      "title": "Throw box"
+    },
+    "win": {
+      "icon": "assets/throw-box.ico",
+      "artifactName": "Throw.box.Setup.${version}.${ext}",
+      "target": [
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Throw box"
+    }
+  }
+}

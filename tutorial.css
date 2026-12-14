@@ -1,0 +1,125 @@
+.tutorial-dialog {
+  width: min(460px, calc(100vw - 40px));
+  padding: 32px;
+  border: 1px solid var(--panel-border);
+  border-radius: 4px;
+  background: var(--panel);
+  color: var(--text);
+  font-family: inherit;
+  text-align: center;
+  box-shadow: 0 6px 24px #0003;
+}
+
+.tutorial-dialog::backdrop {
+  background: #0009;
+}
+
+.tutorial-eyebrow {
+  color: var(--accent);
+  font-size: 12px;
+  letter-spacing: .08em;
+}
+
+.tutorial-dialog h1 {
+  margin: 12px 0 20px;
+  font-size: 26px;
+  line-height: 1.4;
+}
+
+.tutorial-dialog p {
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+.tutorial-dialog kbd {
+  padding: 3px 8px;
+  border: 1px solid var(--panel-border);
+  border-bottom-width: 3px;
+  border-radius: 4px;
+  background: var(--card);
+  color: var(--accent);
+  font-family: inherit;
+  font-weight: 600;
+}
+
+.tutorial-demo {
+  height: 124px;
+  margin: 24px 0 18px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid var(--panel-border);
+  border-radius: 4px;
+  background: var(--bg);
+  overflow: hidden;
+}
+
+.tutorial-demo-work { flex: 1; }
+.tutorial-demo span {
+  display: block;
+  height: 5px;
+  margin: 10px 0;
+  border-radius: 3px;
+  background: var(--muted);
+  opacity: .25;
+}
+.tutorial-demo-work span:nth-child(2) { width: 75%; }
+.tutorial-demo-work span:nth-child(3) { width: 50%; }
+.tutorial-demo-arrow { color: var(--accent); font-size: 28px; }
+.tutorial-demo-panel {
+  align-self: stretch;
+  width: 65px;
+  padding: 5px 10px;
+  border-left: 3px solid var(--accent);
+  border-radius: 5px;
+  background: var(--card);
+}
+.tutorial-caption { color: var(--muted); }
+.tutorial-dialog button {
+  margin-top: 8px;
+  padding: 8px 16px;
+  border: 1px solid var(--panel-border);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.tutorial-dialog button:hover { background: var(--card-hover); color: var(--text); }
+.tutorial-dialog button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.tutorial-panel {
+  margin: 12px 12px 0;
+  padding: 14px;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  background: var(--card);
+  font-size: 12px;
+  line-height: 1.8;
+}
+.tutorial-panel[hidden] { display: none; }
+.tutorial-panel strong { font-size: 13px; }
+.tutorial-panel p { margin: 8px 0 12px; color: var(--muted); }
+.tutorial-panel button {
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 4px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tutorial-panel button:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+.tutorial-error { color: var(--text); }
+
+@media (max-height: 560px) {
+  .tutorial-dialog { padding: 16px; }
+  .tutorial-dialog h1 { margin: 8px 0; font-size: 20px; }
+  .tutorial-dialog p { margin: 8px 0; font-size: 12px; line-height: 1.6; }
+  .tutorial-demo { height: 56px; margin: 8px 0; padding: 8px 12px; }
+  .tutorial-demo span { height: 3px; margin: 5px 0; }
+  .tutorial-dialog button { margin-top: 4px; }
+}
