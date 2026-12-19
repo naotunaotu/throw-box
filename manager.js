@@ -37,7 +37,6 @@ const selectExportDirButton = document.getElementById('select-export-dir');
 const clearExportDirButton = document.getElementById('clear-export-dir');
 const exportDirPath = document.getElementById('export-dir-path');
 const exportFormatSelect = document.getElementById('export-format-select');
-const dailyNoteCheckbox = document.getElementById('daily-note-checkbox');
 
 let notes = [];
 let tags = [];
@@ -989,13 +988,43 @@ if (settingsToggle && settingsPopover) {
   window.addEventListener('resize', positionSettings);
 }
 
-function updateExportDirUI(dir) {
-  if (!exportDirPath) return;
-  exportDirPath.textContent = dir || '';
-  document.getElementById('export-state').textContent = dir ? 'オン' : 'オフ';
-  clearExportDirButton.hidden = !dir;
-  selectExportDirButton.textContent = dir ? 'フォルダを変更' : 'フォルダを選ぶ';
-  exportDirPath.title = dir || '';
+async function refreshExport() {
+  if (window.electronAPI.getExportStatus) renderExport(await window.electronAPI.getExportStatus());
+}
+
+function renderExport(s) {
+  const el = id => document.getElementById(id);
+  const active = !!s.dir;
+  const shared = s.mode !== 'individual';
+  const md = s.resolved === 'md';
+  const problem = s.failed || (active && !s.available);
+  el('export-state').textContent = problem ? '要確認' : !active ? 'オフ' : s.vault && md ? 'Vault' : md ? 'Markdown' : 'TXT';
+  el('export-state').classList.toggle('warning', !!problem);
+  el('export-info').textContent = !active ? 'ObsidianのVaultまたはその中のフォルダを選ぶと、標準でMarkdownに書き出します。'
+    : (s.vault ? 'Vault を検出 · ' + s.vault.split(/[\\/]/).pop() : '通常のフォルダ') + ' ／ ' + (md ? 'Markdown' : 'テキスト');
+  exportDirPath.textContent = s.dir || '';
+  exportDirPath.title = s.dir || '';
+  clearExportDirButton.hidden = el('open-export-dir').hidden = el('export-options').hidden = !active;
+  selectExportDirButton.textContent = active ? 'フォルダを変更' : 'フォルダを選ぶ';
+  el('export-mode').value = s.mode;
+  exportFormatSelect.value = s.format;
+  el('export-format-row').hidden = shared;
+  el('single-note-row').hidden = s.mode !== 'single';
+  const name = el('single-note-name');
+  if (name.dataset.saved !== s.name || s.invalidName) {
+    name.value = name.dataset.saved = s.name;
+  }
+  if (s.invalidName) el('export-error').textContent = 'フォルダを含めず、有効なファイル名を入力してください。';
+  const help = s.mode === 'daily' ? '日付ごとのファイル（YYYY-MM-DD.md）に時刻付きで追記します。'
+    : s.mode === 'single' ? s.name + ' の末尾に追記します。ファイルがなければ作成します。'
+    : md ? 'メモごとに .md を作成し、追記は末尾に追加します。' : 'メモごとに .txt を作成します。画像の保存にはMarkdownを選んでください。';
+  el('export-hint').textContent = help + (md ? ' ライブラリでの通常編集は反映されません。' : '');
+  const warnings = [];
+  if (active && !s.available) warnings.push('保存先に書き込めません。フォルダを確認してください。');
+  if (s.failed) warnings.push('未書き出し ' + s.failed + ' 件。30秒ごとに再試行します。');
+  if (s.paused) warnings.push('以前の保存先に未書き出し ' + s.paused + ' 件。元のフォルダを選ぶと再開します。');
+  el('export-warning').textContent = warnings.join(' ');
+  el('retry-export').hidden = !s.failed;
 }
 
 if (window.electronAPI.edgeExclusions) {
@@ -1091,34 +1120,41 @@ if (autoStartCheckbox) {
   });
 }
 
-if (selectExportDirButton) {
-  selectExportDirButton.addEventListener('click', async (event) => {
-    event.stopPropagation();
-    const dir = await window.electronAPI.selectExportDir();
-    updateExportDirUI(dir);
+if (window.electronAPI.getExportStatus) {
+  const api = window.electronAPI;
+  const el = id => document.getElementById(id);
+  const mode = el('export-mode');
+  const name = el('single-note-name');
+  function action(task) {
+    return async () => {
+      el('export-error').textContent = '';
+      try {
+        await task();
+        await refreshExport();
+      } catch {
+        el('export-error').textContent = '操作できませんでした。保存先と設定を確認してください。';
+      }
+    };
+  }
+  api.onExportStatus(renderExport);
+  selectExportDirButton.onclick = action(() => api.selectExportDir());
+  clearExportDirButton.onclick = action(() => api.clearExportDir());
+  el('open-export-dir').onclick = action(async () => {
+    if (!await api.openExportDir()) throw new Error('Cannot open folder');
   });
-}
-
-if (clearExportDirButton) {
-  clearExportDirButton.addEventListener('click', async (event) => {
-    event.stopPropagation();
-    await window.electronAPI.clearExportDir();
-    updateExportDirUI(null);
+  el('retry-export').onclick = action(() => api.retryExport());
+  exportFormatSelect.onchange = action(() => api.setExportFormat(exportFormatSelect.value));
+  mode.onchange = action(() => api.setExportMode(mode.value));
+  el('apply-note-name').onclick = action(async () => {
+    renderExport(await api.setExportMode('single', name.value));
   });
-}
-
-if (exportFormatSelect) {
-  exportFormatSelect.addEventListener('change', async (event) => {
-    event.stopPropagation();
-    await window.electronAPI.setExportFormat(exportFormatSelect.value);
+  name.onkeydown = event => {
+    if (event.key === 'Enter' && !event.isComposing) el('apply-note-name').click();
+  };
+  el('export-settings').addEventListener('toggle', event => {
+    if (event.target.open) refreshExport();
   });
-}
-
-if (dailyNoteCheckbox) {
-  dailyNoteCheckbox.addEventListener('change', async (event) => {
-    event.stopPropagation();
-    await window.electronAPI.setDailyNoteMode(dailyNoteCheckbox.checked);
-  });
+  refreshExport();
 }
 
 if (winMinimizeButton) {
@@ -1257,15 +1293,8 @@ applySortOrder(localStorage.getItem('library-sort-order'));
 updateSelectionUI();
 renderEditorTagChips();
 loadLibrary();
-window.electronAPI.getExportDir().then((dir) => updateExportDirUI(dir));
-window.electronAPI.getExportFormat().then((fmt) => {
-  if (exportFormatSelect) exportFormatSelect.value = fmt || 'auto';
-});
 window.electronAPI.getAutoStart().then((enabled) => {
   if (autoStartCheckbox) autoStartCheckbox.checked = enabled;
-});
-window.electronAPI.getDailyNoteMode().then((enabled) => {
-  if (dailyNoteCheckbox) dailyNoteCheckbox.checked = !!enabled;
 });
 window.electronAPI.getTheme().then((theme) => {
   const nextTheme = normalizeTheme(theme);

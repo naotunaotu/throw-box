@@ -130,8 +130,8 @@ function htmlToMarkdown(html) {
   s = s.replace(/<h([1-6])[^>]*>([\s\S]*?)<\/h\1>/gi, (_, n, inner) =>
     '\n' + '#'.repeat(+n) + ' ' + inner.replace(/<[^>]*>/g, '').trim() + '\n'
   );
-  s = s.replace(/<(strong|b)[^>]*>([\s\S]*?)<\/(strong|b)>/gi, '**$2**');
-  s = s.replace(/<(em|i)[^>]*>([\s\S]*?)<\/(em|i)>/gi, '*$2*');
+  s = s.replace(/<(strong|b)\b[^>]*>([\s\S]*?)<\/\1>/gi, '**$2**');
+  s = s.replace(/<(em|i)\b[^>]*>([\s\S]*?)<\/\1>/gi, '*$2*');
   s = s.replace(/<a[^>]+href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/gi, (_, href, text) =>
     `[${text.replace(/<[^>]*>/g, '')}](${href})`
   );
@@ -160,23 +160,13 @@ function truncateText(text, maxLength) {
   return `${value.slice(0, maxLength)}…`;
 }
 
-function isObsidianVault(dir) {
-  let current = dir;
-  for (let i = 0; i < 3; i++) {
-    try {
-      if (fs.existsSync(path.join(current, '.obsidian'))) return true;
-    } catch { /* ignore */ }
-    const parent = path.dirname(current);
-    if (parent === current) break;
-    current = parent;
-  }
-  return false;
-}
+const {createExporter, findVault, markdownName} = require('./vault-export');
+let exporter;
 
 function resolveExportFormat() {
   if (appData.exportFormat === 'md') return 'md';
   if (appData.exportFormat === 'txt') return 'txt';
-  if (appData.autoExportDir && isObsidianVault(appData.autoExportDir)) return 'md';
+  if (findVault(appData.autoExportDir)) return 'md';
   return 'txt';
 }
 
@@ -193,7 +183,7 @@ function fileUrlToPath(fileUrl) {
   }
 }
 
-async function copyImagesToDir(html, destDir) {
+async function copyImagesToDir(html, destDir, strict = false) {
   const matches = [...String(html).matchAll(/src="(file:\/\/[^"]+)"/gi)];
   if (matches.length === 0) return html;
 
@@ -203,21 +193,25 @@ async function copyImagesToDir(html, destDir) {
   for (const match of matches) {
     const fileUrl = match[1];
     const filePath = fileUrlToPath(fileUrl);
-    if (!filePath) continue;
+    if (!filePath) {
+      if (strict) throw new Error('Invalid attachment path');
+      continue;
+    }
     try {
       await fs.promises.access(filePath);
-    } catch {
+    } catch (error) {
+      if (strict) throw error;
       continue;
     }
     if (!fs.existsSync(attachmentsDir)) {
-      fs.mkdirSync(attachmentsDir, { recursive: true });
+      fs.mkdirSync(attachmentsDir);
     }
     const filename = path.basename(filePath);
     const destPath = path.join(attachmentsDir, filename);
     if (!fs.existsSync(destPath)) {
-      await fs.promises.copyFile(filePath, destPath);
+      await fs.promises.copyFile(filePath, destPath, fs.constants.COPYFILE_EXCL);
     }
-    result = result.replaceAll(fileUrl, `attachments/${filename}`);
+    result = result.replaceAll(fileUrl, `attachments/${encodeURIComponent(filename)}`);
   }
 
   return result;
@@ -246,8 +240,7 @@ function buildFrontmatter(note) {
     lines.push('tags:');
     for (const tag of frontmatterTags) {
       // Obsidianのタグは空白不可 → _ に置換してタグが途中で切れるのを防ぐ
-      const sanitized = String(tag).replace(/\s+/g, '_').replace(/"/g, '\\"');
-      lines.push(`  - "${sanitized}"`);
+      lines.push('  - ' + JSON.stringify(String(tag).replace(/\s+/g, '_')));
     }
   }
   lines.push(`created: ${new Date(note.createdAt ?? Date.now()).toISOString()}`);
@@ -257,72 +250,31 @@ function buildFrontmatter(note) {
   return lines.join('\n');
 }
 
-async function appendToDailyNote(note) {
-  if (!appData.autoExportDir) return;
-  try {
-    await fs.promises.access(appData.autoExportDir, fs.constants.W_OK);
-  } catch { return; }
-
-  const noteHtml = await copyImagesToDir(note.text ?? '', appData.autoExportDir);
-  const body = htmlToMarkdown(noteHtml);
-  if (!body.trim()) return;
-
-  const now = new Date();
-  const dateStr = now.toLocaleDateString('sv-SE'); // YYYY-MM-DD
-  const timeStr = now.toTimeString().slice(0, 5);  // HH:MM
-
-  const dailyPath = path.join(appData.autoExportDir, `${dateStr}.md`);
-  const block = `\n## ${timeStr}\n\n${body}\n`;
-  await fs.promises.appendFile(dailyPath, block, 'utf8');
+function exportChanged(state) {
+  for (const win of [panelWindow, managerWindow]) {
+    if (win && !win.isDestroyed()) win.webContents.send('export-status', state);
+  }
 }
 
-async function autoExportNote(note, { force = false } = {}) {
-  if (!appData.autoExportDir || !note) return;
-
-  if (appData.dailyNoteMode) {
-    await appendToDailyNote(note);
-    return;
+function saveWithExport(note, kind, html, tags) {
+  const job = exporter.enqueue(note,kind,html,tags);
+  if (!saveData()) {
+    if (job) appData.pendingExports.pop();
+    return false;
   }
+  if (job) void exporter.run();
+  return true;
+}
 
-  const fmt = resolveExportFormat();
-  const isMd = fmt === 'md';
-  const noteHtml = isMd
-    ? await copyImagesToDir(note.text ?? '', appData.autoExportDir)
-    : (note.text ?? '');
-  const bodyText = isMd ? htmlToMarkdown(noteHtml) : stripHtml(noteHtml);
-  if (!bodyText.trim()) return;
-
-  try {
-    await fs.promises.access(appData.autoExportDir, fs.constants.W_OK);
-  } catch {
-    return;
+function changeExportSettings(changes) {
+  const previous = {...appData};
+  Object.assign(appData, changes);
+  if (!saveData()) {
+    Object.assign(appData, previous);
+    throw new Error('設定を保存できませんでした');
   }
-
-  const ext = isMd ? '.md' : '.txt';
-
-  const previousName = note.exportFilename;
-  const reserved = new Set(appData.inbox.filter(n => n !== note && n.exportFilename)
-    .map(n => n.exportFilename.toLowerCase()));
-  if (!previousName || path.extname(previousName) !== ext || reserved.has(previousName.toLowerCase())) {
-    const title = previousName ? path.parse(previousName).name : bodyText.split('\n')[0].replace(/^#+\s*/, '').trim();
-    const base = sanitizeFilename(title || note.id);
-    let name = base + ext;
-    let suffix = 2;
-    while (reserved.has(name.toLowerCase()) || fs.existsSync(path.join(appData.autoExportDir, name))) {
-      name = `${base} (${suffix++})${ext}`;
-    }
-    note.exportFilename = name;
-    saveData();
-  }
-
-  const filePath = path.join(appData.autoExportDir, note.exportFilename);
-
-  // Vault内の既存ファイルは上書きしない（Obsidian側での編集を保護）
-  // ただし force=true（追記など Throw box 側からの明示的な更新）は上書きする
-  if (!force && isMd && isObsidianVault(appData.autoExportDir) && fs.existsSync(filePath)) return;
-
-  const content = isMd ? buildFrontmatter(note) + bodyText : bodyText;
-  await fs.promises.writeFile(filePath, content, 'utf8');
+  void exporter.run();
+  return exporter.state();
 }
 
 
@@ -716,6 +668,13 @@ app.whenReady().then(() => {
     return;
   }
   normalizeData();
+  for (const note of appData.inbox) {
+    if (note.exportFilename && note.exportDir === undefined) note.exportDir = appData.autoExportDir;
+  }
+  exporter = createExporter(appData, {
+    save: saveData, notify: exportChanged, markdown: htmlToMarkdown, plain: stripHtml,
+    frontmatter: buildFrontmatter, filename: sanitizeFilename, images: copyImagesToDir
+  });
   appData.panelShortcut ||= '';
   if (appData.panelShortcut && registerPanelShortcut(appData.panelShortcut)) activeShortcut = appData.panelShortcut;
   saveData();
@@ -723,6 +682,7 @@ app.whenReady().then(() => {
   createManagerWindow();
   createTray();
   setupHooks();
+  void exporter.run();
   screen.on('display-removed', (_, removed) => {
     if (removed.id === panelDisplayId) movePanelToDisplay(screen.getDisplayNearestPoint(screen.getCursorScreenPoint()));
   });
@@ -821,12 +781,11 @@ app.whenReady().then(() => {
     const record = createNoteRecord(payload, now);
     const previous = appData.inbox;
     appData.inbox = [record, ...previous];
-    if (!saveData()) {
+    if (!saveWithExport(record, 'new')) {
       appData.inbox = previous;
       throw new Error('Note could not be saved');
     }
     notifyLibraryUpdate();
-    autoExportNote(record);
     return appData.inbox;
   });
 
@@ -930,6 +889,7 @@ app.whenReady().then(() => {
     const note = appData.inbox.find((n) => n.id === payload.id);
     if (!note) return appData.inbox;
     if (note.locked && ('text' in payload || 'tags' in payload)) return appData.inbox;
+    const previous = {...note};
     let textUpdated = false;
     if (typeof payload.text === 'string') {
       note.text = payload.text;
@@ -950,9 +910,11 @@ app.whenReady().then(() => {
       note.locked = payload.locked;
       note.updatedAt = Date.now();
     }
-    saveData();
+    if (!(textUpdated ? saveWithExport(note, 'edit') : saveData())) {
+      Object.assign(note, previous);
+      throw new Error('Note could not be saved');
+    }
     notifyLibraryUpdate();
-    if (textUpdated) autoExportNote(note);
     return appData.inbox;
   });
 
@@ -976,12 +938,11 @@ app.whenReady().then(() => {
       note.tags = Array.from(existing);
     }
     note.updatedAt = Date.now();
-    if (!saveData()) {
+    if (!saveWithExport(note, 'append', appendHtml, note.tags.filter(t => !previous.tags.includes(t)))) {
       Object.assign(note, previous);
       throw new Error('Note could not be saved');
     }
     notifyLibraryUpdate();
-    autoExportNote(note, { force: true });
     return appData.inbox;
   });
 
@@ -1089,7 +1050,7 @@ app.whenReady().then(() => {
       lines.push(`# ${tag}`, '');
 
       for (const note of notes) {
-        const body = isMd ? htmlToMarkdown(note.text ?? '') : stripHtml(note.text ?? '');
+        const body = isMd ? htmlToMarkdown(await copyImagesToDir(note.text ?? '',dirPath)) : stripHtml(note.text ?? '');
         const title = body.split('\n')[0].replace(/^#+\s*/, '').trim() || '無題';
         lines.push(`## ${title}`);
         lines.push(`作成: ${new Date(note.createdAt ?? 0).toLocaleString('ja-JP')}`);
@@ -1119,6 +1080,22 @@ app.whenReady().then(() => {
     return app.getLoginItemSettings().openAtLogin;
   });
 
+  ipcMain.handle('export-status', () => exporter.state());
+  ipcMain.handle('retry-export', async () => {
+    await exporter.run();
+    return exporter.state();
+  });
+  ipcMain.handle('open-export-dir', async () => {
+    const dir = appData.autoExportDir;
+    if (!dir || !fs.statSync(dir).isDirectory()) return false;
+    return !(await require('electron').shell.openPath(dir));
+  });
+  ipcMain.handle('set-export-mode', (_, mode, name) => {
+    if (!['individual','daily','single'].includes(mode)) throw new Error('Invalid mode');
+    const singleNoteName = markdownName(name ?? appData.singleNoteName);
+    if (!singleNoteName) return {...exporter.state(), invalidName:true};
+    return changeExportSettings({dailyNoteMode:mode==='daily',singleNoteMode:mode==='single',singleNoteName});
+  });
   ipcMain.handle('get-export-dir', () => {
     return appData.autoExportDir;
   });
@@ -1129,8 +1106,7 @@ app.whenReady().then(() => {
 
   ipcMain.handle('set-export-format', (event, format) => {
     if (!['auto', 'md', 'txt'].includes(format)) return appData.exportFormat;
-    appData.exportFormat = format;
-    saveData();
+    changeExportSettings({exportFormat:format});
     return appData.exportFormat;
   });
 
@@ -1139,8 +1115,7 @@ app.whenReady().then(() => {
   });
 
   ipcMain.handle('set-daily-note-mode', (event, enabled) => {
-    appData.dailyNoteMode = !!enabled;
-    saveData();
+    changeExportSettings({dailyNoteMode:!!enabled,singleNoteMode:false});
     return appData.dailyNoteMode;
   });
 
@@ -1151,14 +1126,12 @@ app.whenReady().then(() => {
       properties: ['openDirectory', 'createDirectory']
     });
     if (result.canceled || !result.filePaths?.[0]) return appData.autoExportDir;
-    appData.autoExportDir = result.filePaths[0];
-    saveData();
+    changeExportSettings({autoExportDir:result.filePaths[0]});
     return appData.autoExportDir;
   });
 
   ipcMain.handle('clear-export-dir', () => {
-    appData.autoExportDir = null;
-    saveData();
+    changeExportSettings({autoExportDir:null});
     return null;
   });
 
@@ -1166,7 +1139,9 @@ app.whenReady().then(() => {
     if (appData.libraryLocked) return appData.inbox;
     if (!payload || typeof payload.id !== 'string') return appData.inbox;
     appData.inbox = appData.inbox.filter((n) => n.locked || n.id !== payload.id);
+    appData.pendingExports = appData.pendingExports.filter(j => appData.inbox.some(n => n.id === j.id));
     saveData();
+    void exporter.run();
     notifyLibraryUpdate();
     return appData.inbox;
   });
@@ -1178,7 +1153,9 @@ app.whenReady().then(() => {
     if (ids.length === 0) return appData.inbox;
     if (appData.inbox.some(n => n.locked && ids.includes(n.id))) return appData.inbox;
     appData.inbox = appData.inbox.filter((n) => !ids.includes(n.id));
+    appData.pendingExports = appData.pendingExports.filter(j => !ids.includes(j.id));
     saveData();
+    void exporter.run();
     notifyLibraryUpdate();
     return appData.inbox;
   });

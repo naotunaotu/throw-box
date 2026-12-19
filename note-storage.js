@@ -18,6 +18,10 @@ function parseDataFile(filePath) {
     autoExportDir: typeof parsed.autoExportDir === 'string' ? parsed.autoExportDir : null,
     exportFormat: ['auto', 'md', 'txt'].includes(parsed.exportFormat) ? parsed.exportFormat : 'auto',
     dailyNoteMode: !!parsed.dailyNoteMode,
+    singleNoteMode: !!parsed.singleNoteMode,
+    singleNoteName: parsed.singleNoteName,
+    pendingExports: Array.isArray(parsed.pendingExports) ? parsed.pendingExports.filter(j =>
+      j && typeof j.id === 'string' && typeof j.dir === 'string' && typeof j.html === 'string' && Array.isArray(j.tags)) : [],
     tutorialCompleted: !!parsed.tutorialCompleted
   };
 }

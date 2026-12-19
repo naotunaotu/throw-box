@@ -1,5 +1,19 @@
 ﻿const input = document.getElementById('input');
 const addNoteButton = document.getElementById('add-note');
+if (window.electronAPI.getExportStatus) {
+  const warning = document.getElementById('export-warning');
+  const show = state => {
+    warning.hidden = !state.failed;
+    warning.textContent = state.failed ? 'PC内に保存済み · 未書き出し ' + state.failed + ' 件　再試行' : '';
+  };
+  window.electronAPI.onExportStatus(show);
+  window.electronAPI.getExportStatus().then(show);
+  warning.onclick = async () => {
+    warning.disabled = true;
+    try { show(await window.electronAPI.retryExport()); }
+    finally { warning.disabled = false; }
+  };
+}
 const closeButton = document.getElementById('close');
 const openManagerButton = document.getElementById('open-manager');
 const categoryChips = document.getElementById('category-chips');

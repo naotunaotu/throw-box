@@ -305,6 +305,17 @@ header .title {
   font-size: 12px;
 }
 
+#export-warning:not([hidden]) {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12px;
+  padding: 6px 8px;
+  background: var(--panel-soft);
+  color: var(--text);
+  border: 1px solid var(--panel-border);
+  border-radius: 4px;
+  cursor: pointer;
+}
 .save-status {
   color: var(--muted);
   font-size: 11px;

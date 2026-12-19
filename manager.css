@@ -304,6 +304,22 @@ body.top-chrome-hidden .tag-filter-bar {
   overflow-wrap: anywhere;
 }
 .setting-actions { min-width: 0; gap: 4px; }
+#export-settings select { width: 158px; max-width: 100%; }
+#single-note-name {
+  min-width: 0;
+  flex: 1;
+  color: var(--text);
+  background: var(--card);
+  border: 1px solid var(--panel-border);
+  border-radius: 4px;
+  padding: 6px;
+  font-size: 12px;
+}
+#export-settings .setting-actions { flex-wrap: wrap; }
+#export-settings .setting-actions button { padding-inline: 7px; }
+#export-settings summary { flex-wrap: nowrap; }
+#export-settings #export-error, #export-settings #export-warning,
+#export-settings #export-state.warning { color: var(--text); font-weight: 600; }
 #edge-list .setting-actions, #export-settings .setting-actions { margin-bottom: 6px; }
 #edge-list span {
   flex: 1;

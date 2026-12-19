@@ -68,22 +68,38 @@
             </section>
             <section>
               <details id="export-settings" name="advanced-settings">
-                <summary>自動書き出し<span id="export-state">オフ</span></summary>
+                <summary>自動書き出し・Obsidian<span id="export-state">オフ</span></summary>
+                <small id="export-info">保存先にObsidianのVaultやその中のフォルダを選ぶと、Markdownで保存します。</small>
                 <div id="export-dir-path"></div>
                 <div class="setting-actions">
                   <button id="select-export-dir" type="button">フォルダを選ぶ</button>
+                  <button id="open-export-dir" type="button" hidden>開く</button>
                   <button id="clear-export-dir" type="button" class="ghost" hidden>解除</button>
                 </div>
-                <label class="setting-row">書き出し形式
+                <div id="export-options" hidden>
+                <label class="setting-row">保存方法
+                  <select id="export-mode">
+                    <option value="individual">1メモ1ファイル</option>
+                    <option value="daily">デイリーノート</option>
+                    <option value="single">指定ノートに追記</option>
+                  </select>
+                </label>
+                <div id="single-note-row" class="setting-actions" hidden>
+                  <input type="text" id="single-note-name" aria-label="追記するノート名" placeholder="Inbox.md" maxlength="123">
+                  <button type="button" id="apply-note-name">適用</button>
+                </div>
+                <label id="export-format-row" class="setting-row">書き出し形式
                   <select id="export-format-select">
                     <option value="auto">自動（Vault検出）</option>
                     <option value="md">Markdown (.md)</option>
                     <option value="txt">テキスト (.txt)</option>
                   </select>
                 </label>
-                <label class="setting-row">デイリーノートに追記
-                  <input type="checkbox" id="daily-note-checkbox" />
-                </label>
+                <small id="export-hint"></small>
+                </div>
+                <small id="export-error" role="status"></small>
+                <small id="export-warning" role="status"></small>
+                <button id="retry-export" type="button" hidden>今すぐ再試行</button>
               </details>
             </section>
           </div>

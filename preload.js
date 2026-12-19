@@ -57,6 +57,11 @@ contextBridge.exposeInMainWorld('electronAPI', {
 
   // 自動書き出しフォルダ・形式
   getExportDir: () => ipcRenderer.invoke('get-export-dir'),
+  getExportStatus: () => ipcRenderer.invoke('export-status'),
+  onExportStatus: cb => ipcRenderer.on('export-status', (_, status) => cb(status)),
+  retryExport: () => ipcRenderer.invoke('retry-export'),
+  openExportDir: () => ipcRenderer.invoke('open-export-dir'),
+  setExportMode: (mode, name) => ipcRenderer.invoke('set-export-mode',mode,name),
   selectExportDir: () => ipcRenderer.invoke('select-export-dir'),
   clearExportDir: () => ipcRenderer.invoke('clear-export-dir'),
   getExportFormat: () => ipcRenderer.invoke('get-export-format'),

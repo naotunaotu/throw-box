@@ -1,6 +1,6 @@
 {
   "name": "brain-anchor",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "作業を止めずにメモを投げ込むキャプチャツール",
   "author": "Throw box",
   "main": "main.js",
@@ -9,6 +9,7 @@
     "start": "electron .",
     "test:read-view": "electron tests/read-view.test.cjs",
     "test:app": "electron tests/app-flow.test.cjs",
+    "test:vault": "electron tests/vault-check.cjs",
     "build": "electron-builder --dir",
     "dist": "electron-builder"
   },
@@ -31,6 +32,7 @@
       "assets/*.png",
       "foreground-app.js",
       "note-storage.js",
+      "vault-export.js",
       "preload.js",
       "tutorial.js",
       "tutorial.css",
