@@ -837,6 +837,7 @@ app.whenReady().then(() => {
       }
     }
     return {
+      libraryLocked: appData.libraryLocked,
       notes: appData.inbox,
       tags: Array.from(tagSet).sort((a, b) => a.localeCompare(b, 'ja'))
     };
@@ -884,6 +885,11 @@ app.whenReady().then(() => {
   });
 
   ipcMain.handle('update-note', (event, payload) => {
+    if (typeof payload?.expectedText === 'string') {
+      const current = appData.inbox.find(n => n.id === payload.id);
+      if (!current || appData.libraryLocked || current.locked ||
+          (current.text || '') !== payload.expectedText) return null;
+    }
     if (appData.libraryLocked) return appData.inbox;
     if (!payload || typeof payload.id !== 'string') return appData.inbox;
     const note = appData.inbox.find((n) => n.id === payload.id);

@@ -340,7 +340,7 @@ function buildItem() {
   };
 }
 
-async function addItem() {
+async function addItem(pinAfterSave = false) {
   if (submitting || !hasContent()) return;
 
   // 送信内容を先に確保（クリア後に参照しないように）
@@ -355,6 +355,7 @@ async function addItem() {
     item = buildItem();
   }
   const mergedTags = getMergedTags();
+  let savedNotes;
   const submittedHtml = input.innerHTML;
   const submittedTags = composerTagsInput.value;
   submitting = true;
@@ -362,7 +363,7 @@ async function addItem() {
     if (wasAppend) {
       await window.electronAPI.appendNote({ id: targetId, html: appendHtml, tags: mergedTags });
     } else {
-      await window.electronAPI.addItem(item);
+      savedNotes = await window.electronAPI.addItem(item);
       touchRecentTags(item.tags);
     }
   } catch {
@@ -372,6 +373,10 @@ async function addItem() {
     return;
   } finally {
     submitting = false;
+  }
+  if (pinAfterSave === true && !wasAppend) {
+    PanelPins.setNotes(savedNotes);
+    PanelPins.toggle('note', item.id);
   }
   if (input.innerHTML !== submittedHtml || composerTagsInput.value !== submittedTags) return;
 
@@ -574,12 +579,14 @@ window.electronAPI.onPanelShow(() => {
 
 window.electronAPI.onPanelFocusInput(() => {
   requestAnimationFrame(() => {
-    focusComposerInput();
+    if (!document.querySelector('#pin-picker:popover-open')) focusComposerInput();
   });
 });
 
 window.electronAPI.onPanelHide(() => {
   tagCompletion.close();
+  PanelPins.closePicker();
+  PanelPins.onHide();
   if (!hasContent()) setAppendTarget(null);
   persistDraftNow();
   document.body.classList.add('hidden');
@@ -591,6 +598,7 @@ window.electronAPI.onThemeUpdated((payload) => {
 
 async function loadLibrary() {
   const data = await window.electronAPI.getLibrary();
+  PanelPins.setNotes(data.notes || [], data.libraryLocked);
   const noteList = Array.isArray(data.notes) ? [...data.notes] : [];
   recentNotes = noteList
     .sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0))

@@ -423,7 +423,30 @@ function renderTags() {
   });
 }
 
+const pinNote = document.getElementById('pin-note');
+const pinTag = document.getElementById('pin-tag');
+
+function paintPinButton(button, kind, key) {
+  const pinned = PanelPins.has(kind, key);
+  button.setAttribute('aria-pressed', String(pinned));
+  button.textContent = kind === 'tag' ? (pinned ? 'タグ固定を解除' : 'タグを右に固定') : (pinned ? '固定を解除' : '右に固定');
+  button.title = (kind === 'tag' ? '#' + key : 'このメモ') + (pinned ? 'の固定を解除' : 'を右パネルに固定');
+}
+
+function refreshPinButtons() {
+  pinNote.disabled = !getActiveNote();
+  paintPinButton(pinNote, 'note', activeNoteId);
+  pinTag.hidden = activeTag === 'all' || activeTag === 'untagged' || !tags.includes(activeTag);
+  paintPinButton(pinTag, 'tag', activeTag);
+  document.querySelectorAll('[data-note-pin]').forEach(button => paintPinButton(button, 'note', button.dataset.notePin));
+}
+
+pinNote.onclick = () => PanelPins.toggle('note', activeNoteId);
+pinTag.onclick = () => PanelPins.toggle('tag', activeTag);
+PanelPins.onChange(refreshPinButtons);
+
 function updateTitle() {
+  refreshPinButtons();
   if (activeTag === 'all') {
     noteTitle.textContent = 'すべてのメモ';
     return;
@@ -533,6 +556,7 @@ function isActiveNoteLocked() {
 }
 
 function updateActiveNoteLockUI() {
+  refreshPinButtons();
   const hasActive = !!getActiveNote();
   const locked = isActiveNoteLocked();
   document.body.classList.toggle('active-note-locked', hasActive && locked);
@@ -634,6 +658,14 @@ function createReadCard(note) {
     image.decoding = 'async';
   });
 
+  const pin = document.createElement('button');
+  pin.type = 'button';
+  pin.className = 'pin-control';
+  pin.dataset.notePin = note.id;
+  paintPinButton(pin, 'note', note.id);
+  pin.addEventListener('click', () => PanelPins.toggle('note', note.id));
+  pin.addEventListener('dblclick', event => event.stopPropagation());
+  meta.prepend(pin);
   card.appendChild(meta);
   card.appendChild(body);
 

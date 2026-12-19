@@ -454,3 +454,213 @@ body.append-mode .category-chips {
 
 
 
+
+/* Keep the composer unchanged until the first pin. */
+body:has(#reference:not([hidden])) .composer { overflow-y: auto; border-bottom: none; }
+body:has(#reference:not([hidden])) .composer-input { min-height: 60px; }
+#reference:not([hidden]) {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  padding: 0 16px 12px;
+}
+#reference-split {
+  display: grid;
+  place-items: center;
+  height: 14px;
+  margin: 0 -16px 5px;
+  background: linear-gradient(var(--panel-border),var(--panel-border)) center / 100% 1px no-repeat;
+  cursor: ns-resize;
+  touch-action: none;
+  flex: none;
+}
+#reference-split::before {
+  content: "";
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--muted);
+}
+#reference-split:hover::before, #reference-split:focus-visible::before { background: var(--accent); }
+.reference-tools, #reference-pages:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.reference-tools button, #reference-source {
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  padding: 5px 7px;
+  height: 29px;
+}
+#reference-source { flex: 1; min-width: 0; color: var(--accent); font-size: 13px; text-overflow: ellipsis; }
+#reference-source option { background: var(--card); color: var(--text); }
+.reference-tools button:hover:not(:disabled), #reference-source:hover { background: var(--panel-soft); }
+.reference-tools button:disabled { opacity: .35; cursor: default; }
+#reference-body, .pin-text {
+  margin-top: 7px;
+  padding: 0 6px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  user-select: text;
+  font-size: 15px;
+  line-height: 1.7;
+}
+#reference-body img, .pin-text img { max-width: 100%; display: block; height: auto; }
+#reference-body pre, .pin-text pre { white-space: pre-wrap; }
+
+body:has(#pin-picker:popover-open) #open-pins { color: var(--accent); background: var(--panel-soft); }
+#pin-picker {
+  position: fixed;
+  inset: 50px 12px auto;
+  width: auto;
+  margin: 0;
+  padding: 12px;
+  color: var(--text);
+  background: var(--card);
+  border: 1px solid var(--panel-border);
+  border-radius: 7px;
+  box-shadow: 0 6px 24px #0002;
+  font-size: 13px;
+}
+#pin-picker:popover-open { display: flex; flex-direction: column; gap: 9px; max-height: calc(100vh - 68px); }
+.pin-heading, .pin-choice { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+#pin-picker button {
+  cursor: pointer;
+  padding: 8px 6px;
+  width: 100%;
+  background: transparent;
+  color: var(--text);
+  border: none;
+  border-radius: 4px;
+  font: inherit;
+}
+#pin-picker .pin-heading button { width: 26px; padding: 1px; font-size: 17px; }
+#pin-query { flex: none; width: 100%; padding: 8px; background: var(--panel); color: var(--text); border: 1px solid var(--panel-border); border-radius: 4px; }
+#pin-query:focus { outline: 1px solid var(--accent); }
+#pin-results { overflow: auto; max-height: 48vh; color: var(--muted); }
+#pin-picker .pin-tags { display: flex; flex-wrap: wrap; gap: 6px; max-height: 100px; overflow: auto; border-bottom: 1px solid var(--panel-border); padding-bottom: 8px; margin-bottom: 5px; }
+#pin-picker .pin-tags button { width: auto; max-width: 100%; border: 1px solid var(--panel-border); padding: 5px 8px; font-size: 12px; }
+.pin-choice span:first-child { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.pin-choice span:last-child { flex: none; color: var(--accent); font-size: 11px; }
+#pin-picker .pin-tags [aria-pressed="false"] span:last-child { display: none; }
+#pin-picker [aria-pressed="true"] { color: var(--accent); background: var(--panel-subtle); }
+#pin-picker #save-pin { color: var(--on-accent); background: var(--accent); }
+#pin-picker button:hover { background: var(--card-hover); }
+
+#reference-summary { flex: 1; padding-left: 4px; font-weight: 600; }
+#reference-mode { padding: 5px; }
+#reference-mode svg { pointer-events: none; }
+.reference-tools { flex: none; }
+#reference-list {
+  flex: 1 1 auto;
+  overflow: auto;
+  min-height: 0;
+  overflow-anchor: none;
+}
+#reference-list:not([hidden]) { display: flex; flex-direction: column; }
+/* Short notes give their unused height to the other expanded notes. */
+#reference-list .pin-card {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 0px;
+  min-height: 72px;
+  max-height: max-content;
+}
+#reference-list .pin-card:has(.pin-text[hidden]) {
+  flex: none;
+  min-height: 0;
+}
+.pin-bar { flex: none; }
+#reference.folded #reference-split { cursor: default; }
+#reference.folded #reference-split::before { display: none; }
+.pin-card { border-top: 1px solid var(--panel-border); }
+.pin-card.drop-before { box-shadow: inset 0 2px var(--accent); }
+.pin-card.drop-after { box-shadow: inset 0 -2px var(--accent); }
+.pin-bar, .pin-pages:not([hidden]) {
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.pin-bar { padding: 3px 0; }
+.pin-bar button {
+  background: transparent;
+  color: inherit;
+  border: none;
+  border-radius: 4px;
+  padding: 0 5px;
+  height: 30px;
+  cursor: pointer;
+}
+.pin-bar button:hover:not(:disabled) { background: var(--panel-soft); color: var(--accent); }
+.pin-bar .pin-grip { cursor: grab; touch-action: none; padding: 0 4px; font-size: 16px; }
+.pin-bar .pin-grip:active { cursor: grabbing; }
+.pin-bar .pin-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  flex: 1;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+}
+.pin-title span { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
+.pin-title::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border: solid var(--muted);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(-45deg);
+}
+.pin-title[aria-expanded="true"]::before { transform: translateY(-2px) rotate(45deg); }
+.pin-bar .pin-remove, #reference-unpin { font-size: 17px; padding: 0 7px; }
+.pin-pages button, #reference-pages button { font-size: 21px; line-height: 1; width: 28px; padding: 0; }
+.pin-pages button:disabled { opacity: .35; cursor: default; }
+.pin-text { overflow: auto; min-height: 0; margin: 0; padding: 2px 10px 7px 24px; }
+
+#reference { position: relative; }
+.pin-bar .pin-expand, .reference-tools .pin-expand {
+  opacity: 0;
+  font-size: 17px;
+  padding: 0 5px;
+  color: var(--accent);
+}
+.pin-card:hover .pin-expand, #reference:hover .reference-tools .pin-expand,
+.pin-expand:focus-visible { opacity: 1; }
+#reference.show-detail > :is(.reference-tools, #reference-list, #reference-body) { display: none; }
+#pin-detail:not([hidden]) { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+#pin-state { flex: 1; text-align: center; }
+#pin-edit { color: var(--accent); }
+#pin-document {
+  flex: 1;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  padding: 6px 8px;
+  line-height: 1.65;
+  font-size: 15px;
+  outline: none;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  user-select: text;
+}
+#pin-document[contenteditable="true"] { border-color: var(--accent); background: var(--card); }
+#pin-document img { max-width: 100%; display: block; height: auto; }
+#pin-error { font-size: 12px; margin-bottom: 5px; }
+#pin-error span { display: block; margin-bottom: 4px; }
+#pin-error button { color: var(--text); background: var(--card); border: 1px solid var(--panel-border); padding: 4px 6px; cursor: pointer; }
+#reference.show-detail { min-height: min(210px, 45vh); }

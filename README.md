@@ -20,6 +20,23 @@
 
 タスクトレイのアイコンを右クリックして、右端からの呼び出しを一時停止できます。特定のアプリだけ除外したいときは、ライブラリの設定から対象の実行ファイルを選びます。
 
+## 右パネルにメモを固定する
+
+右パネル上部の**ピンのアイコン**を押して、メモやタグを選びます。書きかけのメモは「入力中のメモを保存して固定」でそのまま固定できます。
+
+<p>
+  <img src="screens/pins-picker.png" alt="ピンからメモやタグを検索する画面" width="30%">
+  <img src="screens/pins-list.png" alt="論文の構成と引用候補を並べて参照する画面" width="30%">
+  <img src="screens/pins-folded.png" alt="タイトルだけ残して入力欄を広げた画面" width="30%">
+</p>
+
+- **並べて読む**　タイトルをクリックすると折りたためます。左のつまみをドラッグして並べ替え、長い本文は個別にスクロールできます。
+- **タグで切り替える**　タグを固定すると、左右の矢印で同じタグのメモを順に読めます。
+- **大きく表示する**　メモにマウスを重ね、斜め矢印を押すと参照欄いっぱいに広がります。右上のボタンでプルダウン表示にも切り替えられます。
+- **編集する**　本文をダブルクリックして編集すると自動保存されます。ロック中は閲覧のみです。
+
+ライブラリや「見返す」からも固定できます。タイトル横の「×」で固定を外しても、メモは残ります。
+
 ## メモを探す
 
 パネルの「ライブラリ」を開くと、キーワードやタグでメモを絞り込めます。既存のメモに追記することもできます。
@@ -38,7 +55,7 @@
 - **デイリーノート**　その日のファイルに時刻付きで追記します。
 - **指定ノートに追記**　`Inbox.md` など、指定したファイルにまとめて記録します。
 
-パネルからの追記では、既存のMarkdownを残して追加分を末尾に書きます。ライブラリでの通常編集や削除はMarkdownに反映されません。双方向同期には対応していません。
+パネルからの追記では、既存のMarkdownを残して追加分を末尾に書きます。固定メモやライブラリでの通常編集、メモの削除はMarkdownに反映されません。双方向同期には対応していません。
 
 書き出しに失敗した場合はメモをPC内に保持し、元の保存先に約30秒ごとに再試行します。[保存方法と再試行の詳細](GUIDE.md)
 
@@ -52,6 +69,6 @@ Windows 10 / 11（x64）対応。リリースページの「Assets」から、�
 
 ## English
 
-Throw box is a Windows note app with a Japanese interface. Hold **Alt** and move the pointer to the right edge of your screen. Type a note and press **Ctrl+Enter** to save it locally. Move away to hide the panel. Optional Markdown export works with Obsidian.
+Throw box is a Windows note app with a Japanese interface. Hold **Alt** and move the pointer to the right edge of your screen. Type a note and press **Ctrl+Enter** to save it locally. Move away to hide the panel. Pin notes or tags below the editor to read and edit them while you work. Optional Markdown export works with Obsidian.
 
 実装とデバッグにはOpenAI Codexを使用しています。 [MIT License](LICENSE)

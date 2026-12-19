@@ -13,6 +13,11 @@
     <header>
       <div class="title">Throw box</div>
       <div class="header-actions">
+        <button id="open-pins" type="button" popovertarget="pin-picker" title="メモやタグを固定" aria-label="メモやタグを固定">
+          <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m14 3 7 7-2 2-2-1-5 5v3l-7-7h3l5-5-1-2zM8.5 15.5 3 21"/>
+          </svg>
+        </button>
         <button id="capture-screen" type="button" title="この画面を撮影して本文に貼る" aria-label="この画面を撮影して本文に貼る">
           <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M3 6.5h4l2-3h6l2 3h4a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-12a1 1 0 0 1 1-1Z"/>
@@ -25,6 +30,16 @@
         </button>
       </div>
     </header>
+
+    <div id="pin-picker" popover aria-label="右パネルに固定">
+      <div class="pin-heading">
+        <strong>右パネルに固定</strong>
+        <button type="button" popovertarget="pin-picker" popovertargetaction="hide" aria-label="閉じる">×</button>
+      </div>
+      <button id="save-pin" type="button" hidden>入力中のメモを保存して固定</button>
+      <input id="pin-query" type="search" aria-label="メモやタグを検索" placeholder="メモやタグを検索" autofocus />
+      <div id="pin-results"></div>
+    </div>
 
     <aside id="tutorial-panel" class="tutorial-panel" aria-labelledby="tutorial-panel-title" hidden>
       <strong id="tutorial-panel-title">開けました！ ここに投げ込めます。</strong>
@@ -60,7 +75,58 @@
       <div id="input" class="composer-input" contenteditable="true" spellcheck="false" data-placeholder="throw"></div>
     </section>
 
+    <section id="reference" hidden aria-label="固定したメモ">
+      <div id="reference-split" role="separator" tabindex="0" aria-label="参照欄の高さ" aria-orientation="horizontal" title="ドラッグで高さを変更"></div>
+      <div class="reference-tools">
+        <span id="reference-summary"></span>
+        <select id="reference-source" aria-label="固定したメモ・タグ"></select>
+        <div id="reference-pages">
+          <button id="reference-prev" aria-label="前のメモ">‹</button>
+          <span id="reference-count"></span>
+          <button id="reference-next" aria-label="次のメモ">›</button>
+        </div>
+        <button class="pin-expand" title="一時拡大" aria-label="一時拡大"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6m0-6-7 7M10 20H4v-6m0 6 7-7"/></svg></button>
+        <button id="reference-unpin" title="右パネルから固定を解除" aria-label="固定を解除">×</button>
+        <button id="reference-mode" type="button" aria-label="表示方法を切り替え">
+          <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path/></svg>
+        </button>
+      </div>
+      <div id="reference-list"></div>
+      <template id="reference-card">
+        <section class="pin-card">
+          <div class="pin-bar">
+            <button class="pin-grip" title="ドラッグで並べ替え" aria-label="並べ替え（上下キーでも移動）">⠿</button>
+            <button class="pin-title"><span></span></button>
+            <div class="pin-pages">
+              <button aria-label="前のメモ">‹</button>
+              <span></span>
+              <button aria-label="次のメモ">›</button>
+            </div>
+            <button class="pin-expand" title="一時拡大" aria-label="一時拡大"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6m0-6-7 7M10 20H4v-6m0 6 7-7"/></svg></button>
+            <button class="pin-remove" title="固定を解除" aria-label="固定を解除">×</button>
+          </div>
+          <article class="pin-text"></article>
+        </section>
+      </template>
+      <section id="pin-detail" hidden aria-label="固定メモの詳細">
+        <div class="reference-tools">
+          <button id="pin-return">‹ 戻る</button>
+          <span id="pin-state" role="status"></span>
+          <button id="pin-edit">編集</button>
+        </div>
+        <div id="pin-error" hidden role="alert">
+          <span></span>
+          <button id="pin-copy">別のメモに保存</button>
+          <button id="pin-discard">変更を破棄</button>
+        </div>
+        <article id="pin-document" spellcheck="false" tabindex="0" aria-label="固定メモの本文"></article>
+      </section>
+      <article id="reference-body" tabindex="0" aria-label="参照中のメモ"></article>
+    </section>
+
     <script src="tag-completion.js"></script>
+    <script src="pin-detail.js"></script>
+    <script src="panel-pins.js"></script>
     <script src="renderer.js"></script>
     <script src="tutorial.js"></script>
   </body>

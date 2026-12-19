@@ -1035,3 +1035,24 @@ body.read-mode #read-management-toggle { display: inline-block; anchor-name: --r
   border: none;
 }
 
+
+/* Library controls for the right panel */
+#note-title { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.tag-filter-actions { flex-shrink: 0; }
+.pin-control {
+  color: var(--muted);
+  border: 1px solid var(--panel-border);
+  border-radius: 4px;
+  background: transparent;
+  padding: 3px 8px;
+  font-size: 11px;
+  line-height: 1.25;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.read-note-meta .pin-control { float: right; margin-left: 8px; }
+.read-note-meta { display: flow-root; }
+.pin-control[aria-pressed="true"], .pin-control:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
