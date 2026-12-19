@@ -4,7 +4,7 @@
 
 **[Windows版をダウンロード（64ビット）](https://github.com/naotunaotu/throw-box/releases/latest)**　·　[使い方](#使い方)　·　[感想・不具合の報告](https://github.com/naotunaotu/throw-box/issues/new)
 
-<img align="right" src="screens/panel.png" width="244" alt="メモパネルに撮影のヒントを書き、写真タグを選んだ例">
+![Altを押しながらマウスを右端に移動し、資料を見ながらメモを入力・保存してパネルを閉じる操作例](screens/demo.gif)
 
 ## 使い方
 
@@ -19,8 +19,6 @@
 ### 別のアプリでAltを使うとき
 
 タスクトレイのアイコンを右クリックして、右端からの呼び出しを一時停止できます。特定のアプリだけ除外したいときは、ライブラリの設定から対象の実行ファイルを選びます。
-
-<br clear="right">
 
 ## メモを探す
 
