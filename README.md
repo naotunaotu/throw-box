@@ -4,7 +4,7 @@
 
 **[Windows版をダウンロード（64ビット）](https://github.com/naotunaotu/throw-box/releases/latest)**　·　[使い方](#使い方)　·　[感想・不具合の報告](https://github.com/naotunaotu/throw-box/issues/new)
 
-![Altを押しながらマウスを右端に移動し、資料を見ながらメモを入力・保存してパネルを閉じる操作例](screens/demo.gif)
+![Altを押しながらマウスを画面右端に移動し、使い方をメモ欄に入力。「メモ」を押して保存し、マウスをパネルから離して閉じる操作例](screens/demo.gif)
 
 ## 使い方
 
