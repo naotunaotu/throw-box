@@ -47,8 +47,6 @@
 
 ## Obsidianに書き出す
 
-**0.3.0をお使いの方へ**　Obsidianで編集した内容がThrow boxからの追記で消える場合があります。追記する前に[最新版](https://github.com/naotunaotu/throw-box/releases/latest)に更新してください。
-
 ライブラリの設定で「自動書き出し・Obsidian」を開き、Vaultまたはその中のフォルダを選びます。「Vault を検出」と表示されれば、標準でMarkdownに書き出せます。
 
 - **1メモ1ファイル**　新しいメモごとにファイルを作成します。

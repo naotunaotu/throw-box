@@ -171,13 +171,6 @@ Throw box 本体のデータ（＝ライブラリに表示される全メモ）�
 %APPDATA%\Throw box\images\                 貼り付けた画像
 ```
 
-### macOS
-```
-~/Library/Application Support/Throw box/brain-anchor.json       メインデータ
-~/Library/Application Support/Throw box/brain-anchor.json.bak   直前のバックアップ
-~/Library/Application Support/Throw box/images/                 貼り付けた画像
-```
-
 - アプリをアンインストールしてもデータは残ります。完全に消すには上記フォルダを手動削除してください
 - **バックアップ（.bak）は1世代のみ**です。保存のたびに上書きされるので、「大昔の状態に戻す」用途には使えません。大事なメモは Obsidian など外部に書き出しておくのが安全です
 
@@ -186,7 +179,7 @@ Throw box 本体のデータ（＝ライブラリに表示される全メモ）�
 ## 9. よくある「なぜ？」
 
 **Q. パネルが出ない**
-`Alt` を押しながら右端に当てていますか？ Alt なしでは反応しません。macOS の場合はアクセシビリティ権限（README 参照）が必要です。
+`Alt` を押しながら右端に当てていますか？ Alt なしでは反応しません。タスクバーのトレイアイコンから「右端からの呼び出し」が一時停止になっていないかも確認してください。
 
 **Q. パネルがすぐ消える／消えない**
 一度パネル内にカーソルを入れてから離すと消えます。触れていなければ消えません。ボタン操作中にはみ出しても、セーフゾーン内なら消えません。
@@ -202,5 +195,4 @@ Throw box 本体のデータ（＝ライブラリに表示される全メモ）�
 ## 作成者
 
 - **HN**: なおつ
-- **Twitter**: https://x.com/naotu12
-- **Mail**: naotu06@gmail.com
+- **GitHub**: https://github.com/naotunaotu/throw-box
