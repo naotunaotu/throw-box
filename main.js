@@ -217,15 +217,29 @@ async function copyImagesToDir(html, destDir, strict = false) {
   return result;
 }
 
+function isInlineTagCandidate(rawTag, hash = '#') {
+  const value = String(rawTag || '').trim().replace(/^[#＃]+/, '').trim();
+  if (!value) return false;
+  if (/^[0-9０-９]+$/.test(value)) return false;
+  if (hash === '#' && /^(?:[0-9a-f]{6}(?:[0-9a-f]{2})?|(?:(?=.*\d)[0-9a-f]{3,4}|([a-f])\1{2,3}))$/i.test(value)) {
+    return false;
+  }
+  if (!/[\p{L}\p{N}]/u.test(value)) return false;
+  return true;
+}
+
 function extractInlineTagsFromHtml(html) {
   const plain = String(html || '')
     .replace(/<br\s*\/?>/gi, ' ')
     .replace(/<[^>]*>/g, ' ')
     .replace(/&nbsp;/g, ' ');
-  const matches = plain.match(/(?:^|[\s　])[#＃]([^\s#＃.,!?;:()[\]{}"'<>。、]+)/g) || [];
-  return matches
-    .map((m) => m.replace(/^[\s　]*[#＃]/, '').trim())
-    .filter(Boolean);
+  const tags = [];
+  for (const match of plain.matchAll(/(?:^|[\s\u3000])([#＃])([^\s#＃.,!?;:()[\]{}"'<>。、]+)/g)) {
+    const [, hash, rawTag] = match;
+    if (!isInlineTagCandidate(rawTag, hash)) continue;
+    tags.push(String(rawTag).trim().replace(/^[#＃]+/, '').trim());
+  }
+  return tags;
 }
 
 function buildFrontmatter(note) {
@@ -559,6 +573,7 @@ function hidePanel() {
   panelWindow.setSkipTaskbar(true);
   panelWindow.setOpacity(0);
   panelWindow.setIgnoreMouseEvents(true);
+  panelWindow.blur();
   panelVisible = false;
   panelPointerInside = false;
 }

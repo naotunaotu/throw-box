@@ -101,12 +101,25 @@ function escapeHtml(value) {
     .replace(/'/g, '&#39;');
 }
 
+function isInlineTagCandidate(rawTag, hash = '#') {
+  const value = normalizeTag(rawTag);
+  if (!value) return false;
+  if (/^[0-9０-９]+$/.test(value)) return false;
+  if (hash === '#' && /^(?:[0-9a-f]{6}(?:[0-9a-f]{2})?|(?:(?=.*\d)[0-9a-f]{3,4}|([a-f])\1{2,3}))$/i.test(value)) {
+    return false;
+  }
+  if (!/[\p{L}\p{N}]/u.test(value)) return false;
+  return true;
+}
+
 function extractInlineTagsFromHtml(html) {
   const plain = toPlainText(html);
-  const matches = plain.match(/(?:^|[\s\u3000])[#＃]([^\s#＃.,!?;:()[\]{}"'<>。、]+)/g) || [];
-  const parsed = matches
-    .map((token) => normalizeTag(token.replace(/^[^#＃]*[#＃]/, '')))
-    .filter(Boolean);
+  const parsed = [];
+  for (const match of plain.matchAll(/(?:^|[\s\u3000])([#＃])([^\s#＃.,!?;:()[\]{}"'<>。、]+)/g)) {
+    const [, hash, rawTag] = match;
+    if (!isInlineTagCandidate(rawTag, hash)) continue;
+    parsed.push(normalizeTag(rawTag));
+  }
   return Array.from(new Set(parsed));
 }
 
@@ -130,7 +143,9 @@ function getEditorBodyHtml() {
 function stripInlineTagsFromHtml(html) {
   return String(html || '')
     .replace(/&nbsp;/gi, '\u00a0')
-    .replace(/(^|[\s　>])[#＃]([^\s#＃.,!?;:()[\]{}"'<>。、]+)/g, '$1')
+    .replace(/(^|[\s\u3000>])([#＃])([^\s#＃.,!?;:()[\]{}"'<>。、]+)/g, (match, lead, hash, rawTag) => (
+      isInlineTagCandidate(rawTag, hash) ? lead : match
+    ))
     .replace(/[ \t]{2,}/g, ' ');
 }
 

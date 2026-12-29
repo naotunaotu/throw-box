@@ -26,6 +26,7 @@ const appendPreviewBody = document.getElementById('append-preview-body');
 
 let libraryTags = [];
 let recentNotes = [];
+let isLibraryLocked = false;
 let appendTargetId = null;
 let draftTimer = null;
 let commitAnimating = false;
@@ -58,6 +59,17 @@ function parseTagsText(value) {
   return Array.from(new Set(parts));
 }
 
+function isInlineTagCandidate(rawTag, hash = '#') {
+  const value = normalizeTag(rawTag);
+  if (!value) return false;
+  if (/^[0-9０-９]+$/.test(value)) return false;
+  if (hash === '#' && /^(?:[0-9a-f]{6}(?:[0-9a-f]{2})?|(?:(?=.*\d)[0-9a-f]{3,4}|([a-f])\1{2,3}))$/i.test(value)) {
+    return false;
+  }
+  if (!/[\p{L}\p{N}]/u.test(value)) return false;
+  return true;
+}
+
 function extractInlineTagsFromHtml(html) {
   const plain = String(html || '')
     .replace(/<br\s*\/?>/gi, '\n')
@@ -68,26 +80,50 @@ function extractInlineTagsFromHtml(html) {
     .replace(/[ \t]*\n[ \t]*/g, '\n')
     .replace(/[ \t]+/g, ' ')
     .replace(/\n+/g, '\n');
-  const matches = plain.match(/(?:^|[\s\u3000])[#＃]([^\s#＃.,!?;:()[\]{}"'<>。、]+)/g) || [];
-  const tags = matches
-    .map((token) => normalizeTag(token.replace(/^[^#＃]*[#＃]/, '')))
-    .filter(Boolean);
+  const tags = [];
+  for (const match of plain.matchAll(/(?:^|[\s\u3000])([#＃])([^\s#＃.,!?;:()[\]{}"'<>。、]+)/g)) {
+    const [, hash, rawTag] = match;
+    if (!isInlineTagCandidate(rawTag, hash)) continue;
+    tags.push(normalizeTag(rawTag));
+  }
   return Array.from(new Set(tags));
 }
 
 function stripInlineTagsFromHtml(html) {
   return String(html || '')
     .replace(/&nbsp;/gi, '\u00a0')
-    .replace(/(^|[\s\u3000>])[#＃]([^\s#＃.,!?;:()[\]{}"'<>。、]+)/g, '$1')
+    .replace(/(^|[\s\u3000>])([#＃])([^\s#＃.,!?;:()[\]{}"'<>。、]+)/g, (match, lead, hash, rawTag) => (
+      isInlineTagCandidate(rawTag, hash) ? lead : match
+    ))
     .replace(/[ \t]{2,}/g, ' ');
 }
 
+function decodeHtmlEntities(value) {
+  return String(value || '').replace(
+    /&(?:amp|lt|gt|quot|apos|nbsp);|&#(?:x[0-9a-f]+|[0-9]+);/gi,
+    (entity) => {
+      const names = {
+        '&amp;': '&',
+        '&lt;': '<',
+        '&gt;': '>',
+        '&quot;': '"',
+        '&apos;': "'",
+        '&nbsp;': ' '
+      };
+      const lower = entity.toLowerCase();
+      if (names[lower]) return names[lower];
+      const num = lower[2] === 'x' ? parseInt(lower.slice(3, -1), 16) : parseInt(lower.slice(2, -1), 10);
+      return num > 0 && num <= 0x10ffff ? String.fromCodePoint(num) : '';
+    }
+  );
+}
+
 function toPlainText(html) {
-  return String(html || '')
+  const raw = String(html || '')
     .replace(/<br\s*\/?>/gi, '\n')
-    .replace(/<\/(div|p|li|tr|h[1-6])>/gi, '\n')
-    .replace(/<[^>]*>/g, ' ')
-    .replace(/&nbsp;/g, ' ')
+    .replace(/<\/?(?:div|p|li|tr|h[1-6])\b[^>]*>/gi, '\n')
+    .replace(/<[^>]*>/g, ' ');
+  return decodeHtmlEntities(raw)
     .replace(/\r\n/g, '\n')
     .replace(/[ \t]*\n[ \t]*/g, '\n')
     .replace(/[ \t]+/g, ' ')
@@ -98,7 +134,9 @@ function toPlainText(html) {
 function getNoteTitle(note) {
   const plain = toPlainText(note?.text || '');
   const first = (plain.split('\n')[0] || '').trim();
-  return first || '無題';
+  if (first) return first;
+  if (/<img\b/i.test(String(note?.text || ''))) return '(画像)';
+  return '無題';
 }
 
 function shortenTitle(text, maxChars = 5) {
@@ -107,20 +145,30 @@ function shortenTitle(text, maxChars = 5) {
 }
 
 function getNotePreview(note) {
-  const plain = toPlainText(note?.text || '');
-  if (!plain) return '(本文なし)';
-  const lines = plain
-    .split('\n')
-    .map((line) => line.trim())
-    .filter(Boolean);
-  const markerIndex = lines.findIndex((line) => line === '>' || line.startsWith('> '));
-  const visibleLines = markerIndex >= 0 ? lines.slice(0, markerIndex) : lines;
-  if (visibleLines.length === 0) return '(本文なし)';
-  const bodyLines = visibleLines.slice(1);
-  if (bodyLines.length === 0) return '(本文なし)';
-  if (bodyLines.length <= 6) return bodyLines.join('\n');
-  const head = bodyLines.slice(0, 3);
-  const tail = bodyLines.slice(-3);
+  const rawHtml = String(note?.text || '');
+  const segments = rawHtml.split(/<div[^>]*class="append-marker"[^>]*>[\s\S]*?<\/div>/gi);
+  const lines = [];
+  segments.forEach((segment, segIndex) => {
+    const segLines = toPlainText(segment)
+      .split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean);
+    if (segLines.length === 0) {
+      if (/<img\b/i.test(segment)) {
+        lines.push(segIndex === 0 ? '(画像)' : '> (画像)');
+      }
+      return;
+    }
+    if (segIndex === 0) {
+      lines.push(...segLines);
+    } else {
+      lines.push(`> ${segLines[0]}`, ...segLines.slice(1));
+    }
+  });
+  if (lines.length === 0) return '(本文なし)';
+  if (lines.length <= 6) return lines.join('\n');
+  const head = lines.slice(0, 2);
+  const tail = lines.slice(-3);
   return [...head, '・・・', ...tail].join('\n');
 }
 
@@ -221,16 +269,20 @@ function pruneRecentTagsByLibrary() {
 
 function setSaveStatus(text, state = '') {
   saveStatus.textContent = text;
-  saveStatus.classList.remove('dirty', 'saved');
+  saveStatus.classList.remove('dirty', 'saved', 'error');
   if (state) saveStatus.classList.add(state);
 }
 
 function setAppendTarget(note) {
   const nextId = note?.id || null;
+  const changed = appendTargetId !== nextId;
   appendTargetId = nextId;
   const enabled = !!appendTargetId;
   document.body.classList.toggle('append-mode', enabled);
   if (addNoteButton) addNoteButton.textContent = enabled ? '追記' : 'メモ';
+  if (changed && !hasContent()) {
+    setSaveStatus('未保存');
+  }
   if (!appendPreview) return;
   if (!enabled) {
     appendPreview.classList.add('hidden');
@@ -369,7 +421,7 @@ async function addItem(pinAfterSave = false) {
   } catch {
     if (draftTimer) clearTimeout(draftTimer);
     persistDraftNow();
-    setSaveStatus(wasAppend ? '追記できませんでした。追記先とロック状態を確認してください。' : '保存できませんでした。もう一度お試しください。');
+    setSaveStatus(wasAppend ? '追記できませんでした。追記先とロック状態を確認してください。' : '保存できませんでした。もう一度お試しください。', 'error');
     return;
   } finally {
     submitting = false;
@@ -400,15 +452,21 @@ function renderRecentNoteChips() {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'recent-note-chip';
-    if (appendTargetId === note.id) btn.classList.add('active');
+    const isActive = appendTargetId === note.id;
+    const isLocked = !!(note.locked || isLibraryLocked);
+    if (isActive) btn.classList.add('active');
     const fullTitle = getNoteTitle(note);
     btn.textContent = shortenTitle(fullTitle, 5);
-    btn.title = fullTitle;
+    btn.title = isLocked ? `${fullTitle}（ロック中）` : fullTitle;
+    if (isLocked && !isActive) {
+      btn.disabled = true;
+    }
     btn.addEventListener('click', () => {
       if (appendTargetId === note.id) {
         setAppendTarget(null);
         return;
       }
+      if (note.locked || isLibraryLocked) return;
       setAppendTarget(note);
     });
     recentNoteChips.appendChild(btn);
@@ -542,10 +600,23 @@ composerTagsInput.addEventListener('blur', () => {
   setCurrentTags(tags);
 });
 
-closeButton.addEventListener('click', () => {
+function closePanel() {
   if (!hasContent()) setAppendTarget(null);
   persistDraftNow();
   window.electronAPI.hidePanel();
+}
+
+closeButton.addEventListener('click', closePanel);
+
+window.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing || event.keyCode === 229) return;
+  if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+  if (document.body.classList.contains('hidden')) return;
+  if (tagCompletion.open) return;
+  if (document.querySelector('#pin-picker:popover-open')) return;
+  if (!document.getElementById('pin-detail')?.hidden) return;
+  event.preventDefault();
+  closePanel();
 });
 
 openManagerButton.addEventListener('click', () => {
@@ -598,6 +669,7 @@ window.electronAPI.onThemeUpdated((payload) => {
 
 async function loadLibrary() {
   const data = await window.electronAPI.getLibrary();
+  isLibraryLocked = !!data.libraryLocked;
   PanelPins.setNotes(data.notes || [], data.libraryLocked);
   const noteList = Array.isArray(data.notes) ? [...data.notes] : [];
   recentNotes = noteList

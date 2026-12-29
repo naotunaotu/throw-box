@@ -156,9 +156,14 @@ header .title {
   flex: 0 0 auto;
 }
 
-.recent-note-chip:hover,
+.recent-note-chip:hover:not(:disabled),
 .clear-draft:hover:not(:disabled) {
   background: var(--card-hover);
+}
+
+.recent-note-chip:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .recent-note-chip.active {
@@ -330,6 +335,14 @@ header .title {
   color: var(--muted);
 }
 
+.save-status.error {
+  color: #e06c75;
+}
+
+body[data-theme="light"] .save-status.error {
+  color: #c93b3b;
+}
+
 .save-row {
   display: flex;
   align-items: center;
@@ -337,7 +350,6 @@ header .title {
   margin-top: 2px;
 }
 
-body.append-mode .save-row,
 body.append-mode .category-chips {
   display: none;
 }

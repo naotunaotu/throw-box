@@ -43,6 +43,7 @@ app.whenReady().then(async () => {
     await until(() => manager('!document.querySelector("#tutorial-dialog").open'));
     const { desktopCapturer, nativeImage, screen } = require('electron');
     const inbox = BrowserWindow.getAllWindows().find(w => w.webContents.getURL().endsWith('renderer.html'));
+    await until(() => inbox.getOpacity() === 0);
     const display = screen.getPrimaryDisplay();
     const originalCursor = screen.getCursorScreenPoint;
     screen.getCursorScreenPoint = () => ({ x: display.bounds.x + display.bounds.width - 1, y: display.bounds.y + 100 });
@@ -115,9 +116,27 @@ app.whenReady().then(async () => {
       input.dispatchEvent(new Event('input'));
       document.querySelector('#input-tag-list [role=option]').click()`);
     assert.equal(await panel("input.textContent"), '本文 #仕事 続き');
+    await panel("input.textContent='Issue #123 ＃１２ 色 #fff #ffffff #212223 #--- #add #cafe #2026-04 #仕事'");
+    assert.deepEqual(await panel("getMergedTags()"), ['add', 'cafe', '2026-04', '仕事']);
+    assert.equal(await panel("toPlainText(buildItem().text).trim()"), 'Issue #123 ＃１２ 色 #fff #ffffff #212223 #---');
+    await panel(`input.focus();
+      input.textContent='下書き #仕';
+      window.getSelection().collapse(input.firstChild, input.firstChild.length);
+      input.dispatchEvent(new Event('input'))`);
+    await until(() => panel("tagCompletion.open"));
+    await panel("input.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}))");
+    assert.equal(await panel("tagCompletion.open"), false);
+    assert.equal(inbox.getOpacity(), 1);
+    await panel("window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',isComposing:true,cancelable:true}))");
+    assert.equal(inbox.getOpacity(), 1);
+    await panel("document.getElementById('pin-picker').showPopover()");
+    await panel("window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',cancelable:true}))");
+    assert.equal(inbox.getOpacity(), 1);
+    await panel("document.getElementById('pin-picker').hidePopover()");
+    await panel("window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',cancelable:true}))");
+    await until(() => inbox.getOpacity() === 0);
+    assert.ok(await panel("JSON.parse(localStorage.getItem(DRAFT_STORAGE_KEY))?.html.includes('下書き')"));
     await panel("resetComposerForNewNote();clearDraft();libraryTags=[]");
-
-    await panel("document.querySelector('#clear-draft').click();electronAPI.hidePanel()");
     assert.deepEqual(await manager('electronAPI.getPanelShortcut()'), { key: '', error: '' });
     const library = BrowserWindow.getAllWindows().find(w => w.webContents.getURL().endsWith('manager.html'));
     await manager("document.getElementById('win-maximize').click()");
@@ -184,15 +203,23 @@ app.whenReady().then(async () => {
     await manager("activateNote(notes[1]);editor.innerHTML='edited';editor.dispatchEvent(new Event('input'));activateNote(notes[0])");
     await until(() => manager("electronAPI.getLibrary().then(d => d.notes[1].text === 'edited')"));
     assert.equal(await manager("electronAPI.getLibrary().then(d => d.notes[0].text)"), 'title<div>another</div>');
+    assert.equal(await panel("getNotePreview({ text: '1行だけ' })"), '1行だけ');
+    assert.equal(
+      await panel("getNotePreview({ text: 'A &amp; B<div><br></div><div class=\"append-marker\">&gt;</div>追記1 &gt; 2' })"),
+      'A & B\n> 追記1 > 2'
+    );
     await manager('electronAPI.updateNote({id:notes[0].id,locked:true})');
+    await until(() => panel("document.querySelector('.recent-note-chip')?.disabled === true"));
     await panel("(async()=>{setAppendTarget((await electronAPI.getLibrary()).notes[0]);input.innerHTML='draft';await addItem()})()");
     assert.equal(await panel('input.innerHTML'), 'draft');
-    assert.equal(await panel("saveStatus.textContent.includes('追記できません')"), true);
+    assert.equal(await panel("getComputedStyle(document.querySelector('.save-row')).display !== 'none'"), true);
+    assert.equal(await panel("saveStatus.classList.contains('error') && saveStatus.textContent.includes('追記できません')"), true);
     await manager('electronAPI.deleteNotes({ids:notes.map(n=>n.id)})');
     assert.equal(await manager('electronAPI.getLibrary().then(d=>d.notes.length)'), 2);
     await manager('electronAPI.updateNote({id:notes[0].id,locked:false})');
     await panel('addItem()');
     await until(() => manager("electronAPI.getLibrary().then(d=>d.notes[0].text.endsWith('draft'))"));
+    await until(() => panel("appendPreviewBody.textContent === 'title\\nanother\\n> draft' && saveStatus.textContent === '追記済み'"));
     await manager("electronAPI.setExportFormat('md')");
     await manager('electronAPI.setDailyNoteMode(true)');
     await panel("setAppendTarget(null);input.innerHTML='daily text';addItem()");
@@ -217,14 +244,14 @@ app.whenReady().then(async () => {
     await until(() => manager("notes.length === 4 && tags.includes('sample')"));
     await manager(`activateNote(notes.find(n => n.text === 'retry me'));
       editor.focus();
-      editor.textContent = '確認 #sam';
+      editor.textContent = '確認 #123 #ffffff #sam';
       window.getSelection().collapse(editor.firstChild, editor.textContent.length);
       editor.dispatchEvent(new Event('input'));`);
     assert.equal(await manager("document.querySelector('#editor-tag-list [role=option]').textContent"), '#sample');
     await manager(`editor.dispatchEvent(new KeyboardEvent('keydown',{key:'Tab'}));
       editor.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));
       editor.blur()`);
-    await until(() => manager("electronAPI.getLibrary().then(d=>d.notes.some(n=>n.text==='確認' && n.tags.includes('sample')))"));
+    await until(() => manager("electronAPI.getLibrary().then(d=>d.notes.some(n=>n.text==='確認 #123 #ffffff' && n.tags.includes('sample') && !n.tags.includes('123') && !n.tags.includes('ffffff')))"));
     console.log('PASS: first launch, theme, tagged draft, capture, rapid edit/switch, locks, append, TXT/Markdown exports and persistence');
     app.exit(0);
   } catch (error) {
