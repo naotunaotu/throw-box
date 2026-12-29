@@ -1,10 +1,10 @@
 # <img src="assets/icon.png" width="38" alt=""> Throw box
 
-資料や動画を開いたまま、画面の右端にメモを書けるWindowsアプリです。
+ブラウザや作業画面を開いたまま、画面の右端にすぐメモを書けるWindowsアプリです。
 
 **[Windows版をダウンロード（64ビット）](https://github.com/naotunaotu/throw-box/releases/latest)**　·　[使い方](#使い方)　·　[感想・不具合の報告](https://github.com/naotunaotu/throw-box/issues/new)
 
-![Altを押しながらマウスを画面右端に移動し、使い方をメモ欄に入力。「メモ」を押して保存し、マウスをパネルから離して閉じる操作例](screens/how-to-b65dbbe7.gif)
+![ブラウザを開いたままAltを押しながらマウスを画面右端へ動かしてメモを書き、Ctrl＋Enterで保存してマウスを左へ戻すと自動で閉じる操作例](screens/how-to-dc00af67.gif)
 
 ## 使い方
 
@@ -45,9 +45,9 @@
 
 メモはPC内に保存されます。
 
-## Obsidianに書き出す
+## ファイルに書き出す（任意）
 
-ライブラリの設定で「自動書き出し・Obsidian」を開き、Vaultまたはその中のフォルダを選びます。「Vault を検出」と表示されれば、標準でMarkdownに書き出せます。
+普段のメモはアプリ内に保存されるため、単体でそのまま使えます。外部のフォルダや Obsidian にも残したいときは、ライブラリの設定で「自動書き出し・Obsidian」を開いて保存先フォルダを選べます（「Vault を検出」と表示されれば標準でMarkdown、通常のフォルダならテキストで書き出されます）。
 
 - **1メモ1ファイル**　新しいメモごとにファイルを作成します。
 - **デイリーノート**　その日のファイルに時刻付きで追記します。
@@ -67,6 +67,6 @@ Windows 10 / 11（x64）対応。リリースページの「Assets」から、�
 
 ## English
 
-Throw box is a Windows note app with a Japanese interface. Hold **Alt** and move the pointer to the right edge of your screen. Type a note and press **Ctrl+Enter** to save it locally. Move away to hide the panel. Pin notes or tags below the editor to read and edit them while you work. Optional Markdown export works with Obsidian.
+Throw box is a Windows note app with a Japanese interface. Hold **Alt** and move the pointer to the right edge of your screen to open a narrow panel without covering your browser or work. Type a note and press **Ctrl+Enter** to save it locally, then move the pointer back left to hide the panel. Pin notes or tags below the editor to read and edit them while you work. Optional text or Markdown export (including Obsidian vaults) is also available.
 
 実装とデバッグにはOpenAI Codexを使用しています。 [MIT License](LICENSE)
