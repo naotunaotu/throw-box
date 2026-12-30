@@ -131,6 +131,11 @@ header .title {
   align-items: center;
 }
 
+.category-chips:empty,
+.recent-note-chips:empty {
+  display: none;
+}
+
 .recent-note-chips {
   display: flex;
   flex-wrap: nowrap;
@@ -249,6 +254,13 @@ header .title {
   box-shadow: none;
 }
 
+.composer-input:empty::before {
+  content: attr(data-placeholder);
+  color: var(--muted);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
 .composer-input.commit-slide {
   animation: commitSlideOutIn 150ms ease;
 }
@@ -266,18 +278,6 @@ header .title {
     transform: translateX(0);
     opacity: 1;
   }
-}
-
-.composer-input:empty {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.composer-input:empty:before {
-  content: attr(data-placeholder);
-  color: color-mix(in srgb, var(--muted) 58%, transparent);
-  pointer-events: none;
 }
 
 .composer-input img {

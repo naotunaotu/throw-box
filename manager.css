@@ -498,33 +498,36 @@ body.no-editor .editor {
 }
 
 .tag-filter-bar {
-  padding: 6px 10px 5px;
+  padding: 6px 14px;
   border-bottom: 1px solid var(--panel-border);
   background: var(--panel);
 }
 
-.tag-filter-head {
+.tag-filter-bar.hidden {
+  display: none;
+}
+
+.tag-filter-main {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  color: var(--muted);
-  font-size: 11px;
-  margin-bottom: 5px;
+  gap: 8px;
 }
 
 .tag-filter-actions {
   display: flex;
   align-items: center;
   gap: 6px;
+  flex-shrink: 0;
 }
 
 #tag-delete-toggle {
   background: transparent;
-  border: 1px solid var(--panel-border);
-  color: var(--muted);
-  padding: 3px 8px;
+  border: 1px solid transparent;
+  color: var(--text);
+  padding: 6px 10px;
   border-radius: 4px;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.2;
   cursor: pointer;
 }
@@ -533,21 +536,21 @@ body.no-editor .editor {
   background: #d84a4a;
   border: 1px solid #d84a4a;
   color: #ffffff;
-  padding: 4px 12px;
+  padding: 4px 10px;
   border-radius: 4px;
   font-size: 11px;
   line-height: 1.2;
   cursor: pointer;
+  white-space: nowrap;
+}
+
+#tag-delete-apply:disabled {
+  opacity: 0.5;
+  cursor: default;
 }
 
 #tag-delete-apply.hidden {
   display: none;
-}
-
-.tag-delete-apply-row {
-  display: flex;
-  justify-content: center;
-  margin-bottom: 6px;
 }
 
 #tag-delete-toggle.active {
@@ -586,6 +589,9 @@ body.no-editor .editor {
   gap: 6px;
   max-height: 72px;
   overflow-y: auto;
+  padding: 0;
+  flex: 1;
+  min-width: 0;
 }
 
 
@@ -712,22 +718,22 @@ body.no-editor .editor {
 }
 
 .editor-tag-chips {
-  padding: 6px 10px;
+  padding: 6px 12px;
   border-bottom: 1px solid var(--panel-border);
   background: var(--panel);
   display: flex;
-  flex-direction: column;
-  gap: 6px;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.editor-tag-chips.hidden {
+  display: none;
 }
 
 .tag-chip-row {
-  display: flex;
-  flex-wrap: nowrap;
-  gap: 5px;
-  min-height: 22px;
-  align-items: center;
-  overflow: hidden;
-  white-space: nowrap;
+  display: contents;
 }
 
 .tag-chip-row.muted {
@@ -860,8 +866,8 @@ body.active-note-locked #editor {
   }
 }
 
-#back-to-notes, #read-management-toggle { display: none; }
-body.read-mode #read-management-toggle { display: inline-block; anchor-name: --read-management; }
+#back-to-notes { display: none; }
+#read-management-toggle { display: inline-block; anchor-name: --read-management; }
 #read-management:popover-open {
   position-anchor: --read-management;
   position-area: bottom span-right;
@@ -939,14 +945,7 @@ body.read-mode #read-management-toggle { display: inline-block; anchor-name: --r
 }
 
 .inline-tag-line {
-  background: var(--card);
-  padding: 6px 16px 14px;
-  border-top: 1px dashed color-mix(in srgb, var(--panel-border) 70%, transparent);
-  font-size: 11px;
-  line-height: 1.3;
-  color: var(--muted);
-  opacity: 0.9;
-  word-break: break-word;
+  display: none;
 }
 
 .image-viewer {

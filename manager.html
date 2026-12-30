@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ja">
   <head>
     <meta charset="UTF-8" />
@@ -107,27 +107,26 @@
         <button id="toggle-select" class="ghost">選択</button>
         <button id="bulk-lock" class="hidden">一括ロック</button>
         <button id="bulk-delete" class="hidden">一括削除</button>
-        <button id="export-tags" class="ghost">タグ別書き出し</button>
         <button id="read-management-toggle" class="ghost" popovertarget="read-management">管理</button>
-        <div id="read-management" popover aria-label="タグの管理"></div>
+        <div id="read-management" popover aria-label="タグの管理">
+          <button id="export-tags" class="ghost" type="button">タグ別書き出し</button>
+          <button id="tag-delete-toggle" class="ghost" type="button">タグ削除</button>
+        </div>
         <button id="toggle-read-mode" class="ghost" title="スクロールして見返す">見返す</button>
       </div>
     </header>
 
     <section id="tag-filter-popover" class="tag-filter-bar">
-      <div class="tag-filter-head">
-        <span id="note-title">すべてのメモ</span>
+      <span id="note-title" hidden>すべてのメモ</span>
+      <div id="selection-tag-hint" class="selection-tag-hint hidden">タグをダブルクリックで一括選択</div>
+      <div class="tag-filter-main">
+        <div id="tag-list" class="tag-filter-list"></div>
         <div class="tag-filter-actions">
           <button id="pin-tag" class="pin-control" type="button" hidden>タグを右に固定</button>
-          <input id="tag-chip-search" type="search" placeholder="タグ検索..." />
-          <button id="tag-delete-toggle" class="ghost">タグ削除</button>
+          <button id="tag-delete-apply" class="ghost hidden" type="button">選択タグを削除</button>
+          <input id="tag-chip-search" class="hidden" type="search" placeholder="タグ検索..." />
         </div>
       </div>
-      <div class="tag-delete-apply-row">
-        <button id="tag-delete-apply" class="ghost hidden">削除</button>
-      </div>
-      <div id="selection-tag-hint" class="selection-tag-hint hidden">タグをダブルクリックで一括選択</div>
-      <div id="tag-list" class="tag-filter-list"></div>
     </section>
 
     <div id="read-view" class="read-view hidden"></div>

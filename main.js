@@ -417,7 +417,7 @@ function createPanelWindow() {
     alwaysOnTop: true,
     skipTaskbar: true,
     transparent: false,
-    backgroundColor: '#212223',
+    backgroundColor: '#2b2e38',
     show: false,
     webPreferences: {
       nodeIntegration: false,
@@ -474,7 +474,7 @@ function createManagerWindow() {
     minWidth: managerMinWidth,
     minHeight: managerMinHeight,
     frame: false,
-    backgroundColor: '#212223',
+    backgroundColor: '#2b2e38',
     title: 'Throw box - Library',
     webPreferences: {
       nodeIntegration: false,

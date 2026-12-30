@@ -291,51 +291,45 @@ function renderEditorTagChips() {
   const effectiveTags = mergeTags(manualTags, inlineTags);
   const selectedSet = new Set(manualTags);
   const suggestionCandidates = mergeTags(tags, inlineTags);
-
-  selectedTagChips.innerHTML = '';
-  if (effectiveTags.length === 0) {
-    const empty = document.createElement('span');
-    empty.className = 'tag-chip';
-    empty.textContent = 'タグなし';
-    empty.style.cursor = 'default';
-    selectedTagChips.appendChild(empty);
-  } else {
-    effectiveTags.slice(0, 5).forEach((tag) => {
-      const chip = document.createElement('button');
-      chip.type = 'button';
-      chip.className = 'tag-chip';
-      if (selectedSet.has(tag)) chip.classList.add('active');
-      chip.textContent = `#${tag}`;
-      chip.title = selectedSet.has(tag) ? 'クリックで外す' : '本文由来タグ';
-      chip.addEventListener('click', async () => {
-        if (isActiveNoteLocked()) return;
-        manualTags = manualTags.filter((value) => value !== tag);
-        renderEditorTagChips();
-        await saveTags();
-        focusEditorAtEnd();
-      });
-      selectedTagChips.appendChild(chip);
-    });
+  const unselectedSuggestions = suggestionCandidates.filter((tag) => !selectedSet.has(tag)).slice(0, 5);
+  const container = selectedTagChips?.parentElement;
+  if (container) {
+    container.classList.toggle('hidden', effectiveTags.length === 0 && unselectedSuggestions.length === 0);
   }
 
-  suggestedTagChips.innerHTML = '';
-  suggestionCandidates
-    .filter((tag) => !selectedSet.has(tag))
-    .slice(0, 5)
-    .forEach((tag) => {
-      const chip = document.createElement('button');
-      chip.type = 'button';
-      chip.className = 'tag-chip';
-      chip.textContent = `+ #${tag}`;
-      chip.addEventListener('click', async () => {
-        if (isActiveNoteLocked()) return;
-        manualTags = mergeTags(manualTags, [tag]);
-        renderEditorTagChips();
-        await saveTags();
-        focusEditorAtEnd();
-      });
-      suggestedTagChips.appendChild(chip);
+  selectedTagChips.innerHTML = '';
+  effectiveTags.slice(0, 5).forEach((tag) => {
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'tag-chip';
+    if (selectedSet.has(tag)) chip.classList.add('active');
+    chip.textContent = `#${tag}`;
+    chip.title = selectedSet.has(tag) ? 'クリックで外す' : '本文由来タグ';
+    chip.addEventListener('click', async () => {
+      if (isActiveNoteLocked()) return;
+      manualTags = manualTags.filter((value) => value !== tag);
+      renderEditorTagChips();
+      await saveTags();
+      focusEditorAtEnd();
     });
+    selectedTagChips.appendChild(chip);
+  });
+
+  suggestedTagChips.innerHTML = '';
+  unselectedSuggestions.forEach((tag) => {
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'tag-chip';
+    chip.textContent = `+ #${tag}`;
+    chip.addEventListener('click', async () => {
+      if (isActiveNoteLocked()) return;
+      manualTags = mergeTags(manualTags, [tag]);
+      renderEditorTagChips();
+      await saveTags();
+      focusEditorAtEnd();
+    });
+    suggestedTagChips.appendChild(chip);
+  });
 }
 
 function applyFilter(list) {
@@ -353,6 +347,12 @@ function applyFilter(list) {
 function renderTags() {
   tagList.innerHTML = '';
   const chipQuery = String(tagChipSearchInput?.value || '').trim().toLowerCase();
+  if (tagFilterPopover) {
+    tagFilterPopover.classList.toggle('hidden', tags.length === 0 && !tagDeleteMode && activeTag === 'all' && !chipQuery);
+  }
+  if (tagChipSearchInput) {
+    tagChipSearchInput.classList.toggle('hidden', tags.length <= 8 && !chipQuery);
+  }
   const rankedTags = [...tags].sort((a, b) => {
     const diff = (tagUsageCounts.get(b) || 0) - (tagUsageCounts.get(a) || 0);
     if (diff !== 0) return diff;
@@ -701,7 +701,6 @@ readManagement.addEventListener('click', event => {
 
 function enterReadMode() {
   readMode = true;
-  readManagement.append(exportTagsButton, tagDeleteToggle);
   document.body.classList.add('read-mode');
   if (toggleReadModeButton) toggleReadModeButton.classList.add('active');
   renderReadView();
@@ -710,8 +709,6 @@ function enterReadMode() {
 function exitReadMode() {
   readMode = false;
   readManagement.hidePopover();
-  readManagementToggle.before(exportTagsButton);
-  tagDeleteHome.append(tagDeleteToggle);
   virtualReadView?.setActive(false);
   document.body.classList.remove('read-mode');
   if (toggleReadModeButton) toggleReadModeButton.classList.remove('active');
@@ -872,6 +869,7 @@ if (tagDeleteToggle) {
     tagDeleteMode = !tagDeleteMode;
     selectedTagIds.clear();
     tagDeleteToggle.classList.toggle('active', tagDeleteMode);
+    readManagementToggle?.classList.toggle('active', tagDeleteMode);
     if (tagDeleteApply) {
       tagDeleteApply.classList.toggle('hidden', !tagDeleteMode);
       tagDeleteApply.disabled = true;
@@ -899,6 +897,7 @@ if (tagDeleteApply) {
     updateTitle();
     tagDeleteMode = false;
     tagDeleteToggle.classList.remove('active');
+    readManagementToggle?.classList.remove('active');
     tagDeleteApply.classList.add('hidden');
     tagDeleteApply.disabled = true;
   });
