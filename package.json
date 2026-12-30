@@ -1,6 +1,6 @@
 {
   "name": "brain-anchor",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "description": "作業を止めずにメモを投げ込むキャプチャツール",
   "author": "Throw box",
   "main": "main.js",

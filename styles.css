@@ -234,30 +234,35 @@ header .title {
 }
 
 .composer-input {
+  position: relative;
   width: 100%;
   background: var(--card);
   border: 1px solid color-mix(in srgb, var(--panel-border) 70%, transparent);
   color: var(--text);
-  padding: 10px;
-  border-radius: 3px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
   font-size: 16px;
-  line-height: 1.6;
+  line-height: 1.65;
   min-height: 0;
   flex: 1;
   outline: none;
   overflow-y: auto;
+  transition: border-color var(--ease);
 }
 
 .composer-input:focus {
-  border-color: color-mix(in srgb, var(--panel-border) 78%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--panel-border));
   outline: none;
   box-shadow: none;
 }
 
 .composer-input:empty::before {
   content: attr(data-placeholder);
-  color: var(--muted);
-  opacity: 0.55;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: color-mix(in srgb, var(--muted) 58%, transparent);
   pointer-events: none;
 }
 
@@ -370,13 +375,14 @@ body.append-mode .category-chips {
 }
 
 .clear-draft:hover:not(:disabled) {
-  color: var(--text);
-  border-color: var(--accent);
+  color: var(--danger);
+  background: var(--danger-soft);
+  border-color: transparent;
 }
 
 .clear-draft:disabled {
-  opacity: 0.45;
-  cursor: default;
+  opacity: 0.42;
+  cursor: not-allowed;
 }
 
 #add,
@@ -385,13 +391,17 @@ body.append-mode .category-chips {
   border: none;
   color: var(--on-accent);
   padding: 6px 14px;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
   font-weight: 600;
 }
 
 #add-note:hover {
-  background: color-mix(in srgb, var(--accent) 88%, var(--text));
+  background: var(--accent-hover);
+}
+
+#add-note:active {
+  background: var(--accent-active);
 }
 
 .defaults {

@@ -9,35 +9,49 @@ body[data-theme="dark"] {
   --text: #e8e9ec;
   --muted: #a7acb8;
   --accent: #5c75cf;
+  --accent-hover: #6c83d8;
+  --accent-active: #4c64be;
   --on-accent: #ffffff;
+  --danger: #e26d72;
+  --danger-soft: rgba(226, 109, 114, 0.14);
   --card: #373b44;
   --card-hover: #404550;
 }
 
 body[data-theme="light"] {
   color-scheme: light;
-  --bg: #f1f1ef;
-  --panel: #f8f8f7;
-  --panel-subtle: #f4f4f2;
-  --panel-soft: #eeeeec;
-  --panel-border: #dcdcd9;
-  --text: #2c2d2e;
-  --muted: #646768;
-  --accent: #416789;
-  --on-accent: white;
-  --card: #fff;
-  --card-hover: #eaeae8;
+  --bg: #f0f0f3;
+  --panel: #f9f9fb;
+  --panel-subtle: #f4f4f7;
+  --panel-soft: #eaeaef;
+  --panel-border: #d9d9e0;
+  --text: #363c49;
+  --muted: #767a87;
+  --accent: #4c68d7;
+  --accent-hover: #3f5bc9;
+  --accent-active: #344eb8;
+  --on-accent: #ffffff;
+  --danger: #cf4449;
+  --danger-soft: rgba(207, 68, 73, 0.1);
+  --card: #ffffff;
+  --card-hover: #ececf1;
 }
 
 body {
   font-family: "Segoe UI", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
   --selection: color-mix(in srgb, var(--accent) 14%, var(--card));
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --ease: 120ms ease;
 }
 
-button, input, select { font-family: inherit; }
+button, input, select {
+  font-family: inherit;
+  transition: background-color var(--ease), border-color var(--ease), color var(--ease);
+}
 button:focus-visible, input:focus-visible, select:focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 1px;
+  outline-offset: 2px;
 }
 
 .tool-icon {
