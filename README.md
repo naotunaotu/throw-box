@@ -2,7 +2,7 @@
 
 ブラウザや作業画面を開いたまま、画面の右端にすぐメモを書けるWindowsアプリです。
 
-**[Windows版をダウンロード（64ビット）](https://github.com/naotunaotu/throw-box/releases/latest)**　·　[使い方](#使い方)　·　[感想・不具合の報告](https://github.com/naotunaotu/throw-box/issues/new)
+**[Windows版をダウンロード（64ビット）](https://github.com/naotunaotu/throw-box/releases/latest)**　·　[使い方](#使い方)　·　[感想を送る（匿名）](https://docs.google.com/forms/d/e/1FAIpQLSfSA64nKKdg_Q2r0-2KD_FSFZZ4UtQo4ISPMOOibr5qKSagJA/viewform)　·　[不具合報告](https://github.com/naotunaotu/throw-box/issues/new)
 
 ![Altを押しながらマウスを画面右端に移動し、使い方をメモ欄に入力。「メモ」を押して保存し、マウスをパネルから離して閉じる操作例](screens/how-to-5e06b9bb.gif)
 
@@ -63,7 +63,7 @@ Windows 10 / 11（x64）対応。リリースページの「Assets」から、�
 
 ## 試した方へ
 
-[GitHub Issues](https://github.com/naotunaotu/throw-box/issues/new)で、普段のメモ方法や、使っていて引っかかったところを教えてください。使うのをやめた理由も歓迎します。投稿は公開されるため、個人的なメモや画像は含めないでください。
+[匿名の感想フォーム（ログイン不要）](https://docs.google.com/forms/d/e/1FAIpQLSfSA64nKKdg_Q2r0-2KD_FSFZZ4UtQo4ISPMOOibr5qKSagJA/viewform)で、普段のメモ方法や、使っていて引っかかったところを気軽に教えてください。使うのをやめた理由も歓迎します。不具合の報告は [GitHub Issues](https://github.com/naotunaotu/throw-box/issues/new) でも受け付けています。
 
 ## English
 
